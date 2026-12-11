@@ -964,6 +964,63 @@ describe("AppStateRepository.createLink", () => {
     });
 });
 
+/** #230: "Duplicate link" in a link's menu - a copy right below the original. */
+describe("AppStateRepository.duplicateLink", () => {
+
+    let appState: AppStateRepository;
+
+    beforeEach(async () => {
+        const profiles = new ProfileRepository();
+        await profiles.init();
+        appState = new AppStateRepository();
+        await appState.init(appStateInit, profiles.getActiveProfileId());
+
+        await profiles.upsertProfile({ id: OTHER, name: "Duplicating", createdAt: 0 });
+        await appState.saveProfileData(OTHER, profileOf({
+            environments: [environment("env-a", "Work")],
+            groups: [group("grp-a", "Group", "env-a")],
+            subgroups: [{ ...subgroup("sub-a", "Nested", "grp-a", "env-a"), position: 2 }],
+            links: [
+                link("lnk-first", "First", "https://first.example", "grp-a", "env-a", { position: 0 }),
+                { ...link("lnk-second", "Second", "https://second.example", "grp-a", "env-a",
+                    { position: 1 }), favorite: true }
+            ],
+            activeEnvironmentId: "env-a"
+        }));
+        await appState.switchProfile(OTHER);
+    });
+
+    it("puts a copy with a new identifier right below the original", async () => {
+        const state = await appState.duplicateLink("lnk-first");
+
+        const copy = Object.values(state.links)
+            .find(one => one.title === "First" && one.id !== "lnk-first")!;
+        expect(copy).toBeDefined();
+        expect(copy.url).toBe("https://first.example");
+        expect(copy.groupId).toBe("grp-a");
+        expect(copy.position).toBe(1);
+        expect(state.links["lnk-second"].position).toBe(2);
+        expect(state.subgroups["sub-a"].position).toBe(3);
+    });
+
+    it("does not copy the favorite mark", async () => {
+        const state = await appState.duplicateLink("lnk-second");
+
+        const copy = Object.values(state.links)
+            .find(one => one.title === "Second" && one.id !== "lnk-second")!;
+        expect(copy.favorite).toBeUndefined();
+        expect(state.links["lnk-second"].favorite).toBe(true);
+    });
+
+    it("changes nothing for a link that is gone", async () => {
+        const before = appState.state$.get();
+
+        const state = await appState.duplicateLink("lnk-deleted-elsewhere");
+
+        expect(state.links).toEqual(before.links);
+    });
+});
+
 /**
  *  #184: sorting a group's links from its menu - once, by renumbering positions. The group's own
  *  links share a sequence with its subgroups; the subgroups keep their places, and each

@@ -1058,6 +1058,46 @@ export class AppStateRepository {
     }
 
     /**
+     *  Makes a copy of a link right below it, under the same name and address (#230).
+     *
+     *  The copy is a new link with an identifier of its own, in the same group and subgroup;
+     *  the sequence it joins is renumbered from zero, as every other insertion here does. It
+     *  is not a favorite even when the original is - two identical rows in the Favorites card
+     *  would read as a glitch, and marking the copy is one click.
+     *
+     *  @param id the link to copy
+     *  @return the state with the copy, or unchanged when the link is gone or the workspace full
+     */
+    duplicateLink(id: string): Promise<AppState> {
+        const original = this.state.links[id];
+        if (!original) {
+            return Promise.resolve(this.state);
+        }
+        if (!this.roomForLinks(original.environmentId, 1)) {
+            return Promise.resolve(this.state);
+        }
+
+        const { favorite: _favorite, ...copied } = original;
+        const copy: Link = { ...copied, id: uid(), createdAt: Date.now() };
+
+        const sequence = this.itemsInScope(original.groupId, original.subGroupId);
+        sequence.splice(sequence.findIndex(item => item.id === id) + 1, 0, copy);
+
+        const links = { ...this.state.links, [copy.id]: copy };
+        const subgroups = { ...this.state.subgroups };
+        sequence.forEach((item, position) => {
+            if (links[item.id]) {
+                links[item.id] = { ...links[item.id], position };
+            } else if (subgroups[item.id]) {
+                subgroups[item.id] = { ...subgroups[item.id], position };
+            }
+        });
+
+        this.state = { ...this.state, links, subgroups };
+        return this.save();
+    }
+
+    /**
      *  Edit any non-readonly property of link
      */
     editLink(url: string, title: string, id: string, groupId: string,
