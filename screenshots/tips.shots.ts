@@ -783,10 +783,7 @@ test.describe("groups-on-every-space", () => {
     test("a group's menu, show on all spaces ticked", async ({ newTab, shoot }) => {
         await newTab.openGroupMenu(SOCIALS);
         await newTab.chooseMenuItem("group.menu.showOnAllWorkspaces");
-        await newTab.page.waitForTimeout(500);
-        // Reloaded: in 0.6.0 an open page redraws neither the tick nor the accent colour once
-        // a group is mirrored - the group's view model drops `mirrored` from what it publishes.
-        await newTab.reload();
+        await newTab.page.locator("link-group.cls-group-mirrored").first().waitFor();
         await newTab.openGroupMenu(SOCIALS);
         await newTab.hoverMenuItem("group.menu.showOnAllWorkspaces");
         await newTab.outline(newTab.menuItem("group.menu.showOnAllWorkspaces"), 3, 4);
@@ -812,8 +809,7 @@ test.describe("groups-on-every-space", () => {
         }
         await newTab.openGroupMenu(SOCIALS);
         await newTab.chooseMenuItem("group.menu.showOnAllWorkspaces");
-        await newTab.page.waitForTimeout(500);
-        await newTab.reload();
+        await newTab.page.locator("link-group.cls-group-mirrored").first().waitFor();
         const clip = { x: 0, y: 0, width: 1280, height: 520 };
         await shootSideBySide(shot("3"), clip, [
             async () => newTab.pointerAway(),
