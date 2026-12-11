@@ -30,6 +30,7 @@
     "resetSize": "Reset size",
     "moveLeft": "Move group left",
     "moveRight": "Move group right",
+    "showOnAllWorkspaces": "Show on all spaces",
     "migrate": "Migrate to other space",
     "copy": "Copy to other space",
     "delete": "Delete group",
@@ -60,5 +61,10 @@
     "message": "“{workspace}” already has a group called “{group}”. Merge this group's links and subgroups into it, or replace it with a copy of this one?",
     "merge": "Merge links and subgroups",
     "replace": "Replace it"
+  },
+  "mirrorClash": {
+    "title": "Merge groups of the same name?",
+    "message": "Other spaces already have a group called “{group}”: {workspaces}. Their links and subgroups will be merged into this group, and from then on the group will look the same on every space.",
+    "merge": "OK, merge them"
   }
 }

@@ -64,6 +64,16 @@ link-group > div.cls-group-resize-handle {
         transparent 77%);
 }
 
+/* A group shown on every workspace (#229) says so in the accent colour: the strokes of
+   its corner, and the line under its head (below). Unmirrored, it goes back to the text
+   colour - the copies stay, only no longer kept alike. */
+link-group.cls-group-mirrored > div.cls-group-resize-handle {
+    background-image: linear-gradient(135deg,
+        transparent 45%, var(--color-theme-accent-background) 45%, var(--color-theme-accent-background) 52%,
+        transparent 52%, transparent 70%, var(--color-theme-accent-background) 70%, var(--color-theme-accent-background) 77%,
+        transparent 77%);
+}
+
 link-group > div.cls-group-resize-handle:hover,
 link-group.cls-group-resizing > div.cls-group-resize-handle {
     opacity: 1;
@@ -108,6 +118,10 @@ link-group-head::after {
     background-color: var(--color-document-text);
     width: 80%;
     opacity: 0.5;
+}
+
+link-group.cls-group-mirrored > link-group-head::after {
+    background-color: var(--color-theme-accent-background);
 }
 
 /*

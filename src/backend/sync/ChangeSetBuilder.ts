@@ -275,7 +275,9 @@ export class ChangeSetBuilder {
                 environmentId: group.environmentId,
                 name: group.title,
                 description: group.description ?? null,
-                position: group.order ?? 0
+                position: group.order ?? 0,
+                // Null as well as a value: an upsert without it would unmirror the group (#229).
+                mirrorId: group.mirrorId ?? null
             }),
             upserts, deletes);
 

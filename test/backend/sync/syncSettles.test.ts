@@ -126,6 +126,19 @@ describe("synchronisation settles", () => {
         expect(appState.state$.get().links[anyLink.id].favorite).toBe(true);
     });
 
+    it("has nothing to say the second time, with a group shown on every workspace (#229)", async () => {
+        const workspace = appState.getCurrentEnvironmentId()!;
+        const group = appState.getGroups(workspace)[0];
+        await appState.addWorkspace("Second");
+        await appState.mirrorGroupOnAllWorkspaces(group.id);
+        const mirrorId = appState.state$.get().groups[group.id].mirrorId;
+        expect(mirrorId).toBeDefined();
+
+        expect(await operationsOfTheSecondPass()).toEqual([]);
+        const copies = Object.values(appState.state$.get().groups).filter(one => one.mirrorId === mirrorId);
+        expect(copies.length).toBe(Object.keys(appState.state$.get().environments).length);
+    });
+
     it("has nothing to say the second time, with the profile's settings turned on", async () => {
         await profiles.updateSettings({
             enableDragAndDrop: true, hideTips: true,

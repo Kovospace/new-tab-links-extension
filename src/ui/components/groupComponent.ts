@@ -12,7 +12,8 @@ import {
     CLASS_GROUP_HEAD_ACTIONS,
     CLASS_GROUP_EMPTY_HINT,
     CLASS_ACTION_ADD,
-    CLASS_ACTION_DANGER
+    CLASS_ACTION_DANGER,
+    CLASS_GROUP_MIRRORED
 } from "../../constants"
 
 // utils
@@ -134,6 +135,7 @@ export class GroupComponent extends AbstractComponent<GroupDTO, GroupViewModel> 
             .subscribe((attrs: GroupDTO) => {
                 this.renderGroupHead(titleSectionElem, attrs);
                 this.renderGroupItems(bodyElem, attrs);
+                this.followMirroring(attrs);
             });
     }
 
@@ -317,11 +319,22 @@ export class GroupComponent extends AbstractComponent<GroupDTO, GroupViewModel> 
                 onClick: () => this.VIEW_MODEL.moveGroupDown()
             },
             {
+                // A setting rather than a command, so a checkbox (#229).
+                actionTitle: t("group.menu.showOnAllWorkspaces"),
+                checkable: true,
+                active: this.VIEW_MODEL.isMirrored(),
+                onClick: () => void this.actionToggleMirroring()
+            },
+            {
+                // A mirrored group is on every workspace already: there is nowhere to move or
+                // copy it that does not hold a copy of it.
                 actionTitle: t("group.menu.migrate"),
+                disabled: this.VIEW_MODEL.isMirrored(),
                 onClick: () => void this.actionMigrateToWorkspace()
             },
             {
                 actionTitle: t("group.menu.copy"),
+                disabled: this.VIEW_MODEL.isMirrored(),
                 onClick: () => void this.actionCopyToWorkspace()
             },
             {
@@ -413,6 +426,47 @@ export class GroupComponent extends AbstractComponent<GroupDTO, GroupViewModel> 
         if (resolution && resolution !== "cancel") {
             this.VIEW_MODEL.copyToWorkspace(workspaceId, resolution);
         }
+    }
+
+    /**
+     * Marks a mirrored group (#229) - its head line and resize corner take the accent colour -
+     * and redraws the menu when that changed, so the checkbox and the greyed-out moves agree.
+     */
+    private followMirroring(attrs: GroupDTO): void {
+        const mirrored = attrs.mirrored === true;
+        if (this.classList.contains(CLASS_GROUP_MIRRORED) !== mirrored) {
+            this.classList.toggle(CLASS_GROUP_MIRRORED, mirrored);
+            this.groupMenu?.updateOptions(this.menuItems());
+        }
+    }
+
+    /**
+     * "Show on all workspaces" (#229). Ticked: a copy of the group on every workspace, kept
+     * alike - asking first when other workspaces hold a group of this name, which would be
+     * merged in. Unticked: every copy stays, only no longer kept alike, so it is not asked.
+     */
+    private async actionToggleMirroring(): Promise<void> {
+        if (this.VIEW_MODEL.isMirrored()) {
+            this.VIEW_MODEL.stopMirroring();
+            return;
+        }
+        const merging = this.VIEW_MODEL.workspacesMirroringWouldMerge();
+        if (merging.length > 0) {
+            const answer = await new ChoiceDialog<"merge" | "cancel">(
+                t("group.mirrorClash.title"),
+                t("group.mirrorClash.message", {
+                    group: this.DTO.title,
+                    workspaces: merging.map(name => `“${name}”`).join(", ")
+                }),
+                [
+                    { label: t("group.mirrorClash.merge"), value: "merge" },
+                    { label: t("common.cancel"), value: "cancel" }
+                ]).ask();
+            if (answer !== "merge") {
+                return;
+            }
+        }
+        this.VIEW_MODEL.mirrorOnAllWorkspaces();
     }
 
     private renderLink(link: LinkDTO): HTMLElement {

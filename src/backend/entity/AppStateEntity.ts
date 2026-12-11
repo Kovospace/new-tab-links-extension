@@ -80,6 +80,13 @@ export interface Group {
     environmentId: string;
     createdAt: number;
     order?: number;
+    /**
+     *  Shared by the copies of a group shown on every workspace (#229): each workspace holds a
+     *  copy of its own - its own place among the columns, its own size - and the copies'
+     *  content is kept the same (`groupMirroring.ts`). Synchronised. Absent means not mirrored;
+     *  only a set value is stored.
+     */
+    mirrorId?: string;
 }
 
 export interface GroupItem {

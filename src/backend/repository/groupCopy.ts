@@ -20,12 +20,12 @@ export type GroupRecords = Pick<ProfileData, "groups" | "subgroups" | "links">;
 /** Names compared as a reader would: around spaces, case and accents aside. */
 const NAMES = new Intl.Collator(undefined, { sensitivity: "base" });
 
-function sameName(one: string, other: string): boolean {
+export function sameName(one: string, other: string): boolean {
     return NAMES.compare(one.trim(), other.trim()) === 0;
 }
 
 /** An address as the favorites and the tab catcher compare it: a trailing slash is not a difference. */
-function addressKey(url: string): string {
+export function addressKey(url: string): string {
     return normalizeUrl(url) ?? url;
 }
 
@@ -44,7 +44,7 @@ export function sameNamedGroup(
 }
 
 /** One sequence of a group, in the order it is drawn - root links and subgroups together. */
-function sequenceOf(records: GroupRecords, groupId: string, subGroupId?: string): GroupItem[] {
+export function sequenceOf(records: GroupRecords, groupId: string, subGroupId?: string): GroupItem[] {
     const items: GroupItem[] = subGroupId
         ? Object.values(records.links).filter(link => link.subGroupId === subGroupId)
         : [
@@ -108,7 +108,7 @@ function copiedContents(
 }
 
 /** A new group carrying a copy of everything in the source, at the given place. */
-function addedCopy(
+export function addedCopy(
     records: GroupRecords, source: Group, workspaceId: string, order: number, now: number
 ): GroupRecords {
     const group: Group = { ...source, id: uid(), environmentId: workspaceId, createdAt: now, order };
@@ -192,10 +192,12 @@ export function copyGroup(
     resolution: GroupClashResolution,
     now: number = Date.now()
 ): GroupRecords {
-    const source = records.groups[groupId];
-    if (!source) {
+    const original = records.groups[groupId];
+    if (!original) {
         return records;
     }
+    // A copy made by hand is a group of its own, never one more copy of a mirrored group (#229).
+    const { mirrorId: _mirrorId, ...source } = original;
     const clash = sameNamedGroup(records, workspaceId, source.title);
     if (!clash || clash.id === source.id) {
         return addedCopy(records, source, workspaceId, nextGroupOrder, now);

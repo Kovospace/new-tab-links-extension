@@ -16,6 +16,8 @@ export interface GroupDTO extends ViewModelDTO {
     description?: string;
     items?: GroupItemDTO[];
     order: number;
+    /** Shown on every workspace, its copies kept alike (#229). */
+    mirrored?: boolean;
 }
 
 export interface GroupItemDTO extends ViewModelDTO {

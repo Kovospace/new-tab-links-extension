@@ -131,7 +131,9 @@ export class SyncSnapshotMapper {
                 description: group.description ?? undefined,
                 environmentId: group.environmentId,
                 createdAt: this.toEpochMilliseconds(group.createdAt),
-                order: group.position
+                order: group.position,
+                // Only a mirrored group says so, as locally (#229).
+                ...(group.mirrorId ? { mirrorId: group.mirrorId } : {})
             } satisfies Group;
         }
 

@@ -396,6 +396,35 @@ There is no first-run screen. A profile with no workspace is given one, the **st
   because it needs the click that asked for it. Required, it would disable the extension on
   update until accepted.
 
+### Groups on every workspace (#229; `repository/groupMirroring.ts`)
+
+"Show on all workspaces", a checkbox in a group's menu. **A mirrored group is a set of copies,
+one per workspace, sharing `Group.mirrorId`** - not one group drawn in several places. Each copy
+is an ordinary group with identifiers of its own, so its place among the columns and its size
+(per device, keyed by its id) belong to its workspace, and everything else that walks a
+workspace's groups - the popup, the right-click menu, Favorites - sees it without knowing.
+
+- **One function keeps them alike**: `reconcileMirrors`, run in `AppStateRepository.save()`
+  against the last published state. The copy whose content changed is followed (the open
+  workspace's when several did); a set that already agrees is untouched, so a second pass
+  changes nothing. Items are paired by address / subgroup name, then by order, so an edit
+  reaches the other copies as updates under their own identifiers, not as delete-and-create.
+  Kept alike: the group's name and description, subgroups (name, description, colour, tab
+  catching, `defaultCollapsed`), links (title, address, favorite), and their order. Not
+  `collapsed` - that is how a workspace is being looked at, saved quietly anyway.
+- **Pulled data is never reconciled**: it is stored by `saveProfileData` and adopted, never
+  through `save()`, so the rule that nothing is transformed on the way in holds.
+- **Ticking it** asks first when other workspaces hold a group of the same name (case and spaces
+  aside): their content is merged in (the #228 merge) and each becomes its workspace's copy,
+  keeping its place. Every other workspace gets a copy at the end, and so does a workspace
+  added later (`addWorkspace`). Limits are checked on the whole result, every workspace.
+- **Unticking keeps every copy**, only stops keeping them alike. **Deleting removes one copy**,
+  this workspace's. A mirrored group cannot be moved or copied to another workspace (greyed out).
+- **A mirrored group wears the accent colour** on its head line and resize corner
+  (`cls-group-mirrored`); unmirrored, the text colour again.
+- `mirrorId` rides on every group upsert, `null` included, like `favorite` on links. Known gap:
+  a link added to one copy reaches the others without the per-workspace link limit being asked.
+
 ### Favorites (#183; `viewModel/favorites.ts`, `ui/partials/favoriteControls.ts`)
 
 A link can be marked a favorite. **Off by default** (`enableFavorites`, a profile setting in

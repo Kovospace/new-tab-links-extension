@@ -152,7 +152,8 @@ export class FakeAccount {
                     environmentId: operation.environmentId,
                     name: operation.name,
                     description: operation.description ?? null,
-                    position: operation.position ?? 0
+                    position: operation.position ?? 0,
+                    mirrorId: operation.mirrorId ?? null
                 };
             case "subgroup":
                 return {
