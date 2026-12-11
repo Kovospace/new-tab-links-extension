@@ -42,6 +42,11 @@ export class LinkViewModel extends AbstractViewModel<LinkDTO> {
         void this.REPOSITORY.setLinkFavorite(this.DTO.id, favorite);
     }
 
+    /** Puts a copy of this link right below it (#230). */
+    public duplicateLink(): void {
+        void this.REPOSITORY.duplicateLink(this.DTO.id);
+    }
+
     public deleteLink() {
         this.REPOSITORY.deleteLink(this.DTO.id);
     }

@@ -196,6 +196,10 @@ export class LinkComponent extends AbstractComponent<LinkDTO, LinkViewModel> {
                     onClick: () => this.editLinkDialog.show({ title: this.DTO.title, url: this.DTO.url })
                 },
                 {
+                    label: t("link.menu.duplicate"),
+                    onClick: () => this.VIEW_MODEL.duplicateLink()
+                },
+                {
                     label: t("link.menu.refreshIcon"),
                     onClick: async () => {
                         const newSrc = await FaviconsHandler.refreshIcon(url);

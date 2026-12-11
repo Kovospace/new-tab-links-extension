@@ -11,6 +11,7 @@
     "moveDown": "Move down",
     "edit": "Edit link",
     "copyUrl": "Copy link URL",
+    "duplicate": "Duplicate link",
     "refreshIcon": "Refresh icon",
     "moveOutOfSubgroup": "Move out of subgroup",
     "moveToSubgroup": "Move to \"{name}\"",
