@@ -6,7 +6,7 @@
   "previous": "Previous tip",
   "next": "Next tip",
   "hide": "Hide tips",
-  "trash": "Drop the link here to destroy it",
+  "trash": "Drop it here to destroy it",
   "hideConfirmation": {
     "title": "Hide tips?",
     "message": "Tips will stop appearing on this profile, on every device you are signed in on. You can bring them back from Settings in the application menu.",

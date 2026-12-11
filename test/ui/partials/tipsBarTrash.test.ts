@@ -9,7 +9,7 @@ import { TrashViewModel } from "../../../src/viewModel/trashViewModel";
 import {
     makeDraggable, useProfilesForDragAndDrop
 } from "../../../src/ui/dragAndDrop/dragAndDrop";
-import { environment, group, link, profileOf } from "../../support/profileDataFixtures";
+import { environment, group, link, profileOf, subgroup } from "../../support/profileDataFixtures";
 import { flushStorageNotifications } from "../../support/chromeStorageStub";
 
 /**
@@ -40,21 +40,24 @@ function dragEvent(type: string): DragEvent {
  *  The trash half of the bar at the foot of the workspace.
  *
  *  What is worth pinning here is not the colour - jsdom loads no stylesheet and lays nothing
- *  out - but the two facts underneath it: the bar takes a link and destroys it, and it takes
- *  nothing else. A trash that quietly accepted a group would delete that group's every link on
- *  one gesture.
+ *  out - but the facts underneath it: the bar takes a link and destroys it, takes a group only
+ *  once the user confirmed (#231) - a group dropped unasked would take every link in it - and
+ *  takes nothing else.
  */
 describe("TipsBar, as the trash", () => {
 
     let appState: AppStateRepository;
     let profiles: ProfileRepository;
     let bar: TipsBar;
+    /** What the confirmation answers, and what it was asked. */
+    let answer: boolean;
+    let asked: number;
 
     /** The bar, as the drop target it registered itself as. */
     const barEl = () => document.querySelector('.tips-bar') as HTMLElement;
 
     /** Picks something up, the way the page does. */
-    function pickUp(kind: "link" | "group", id: string): HTMLElement {
+    function pickUp(kind: "link" | "group" | "subgroup", id: string): HTMLElement {
         const element = document.createElement('div');
         document.body.appendChild(element);
         makeDraggable(element, { kind, id });
@@ -73,13 +76,19 @@ describe("TipsBar, as the trash", () => {
         await appState.init(appStateInit, profiles.getActiveProfileId());
         await appState.replaceCurrentProfileData(profileOf({
             environments: [environment("e", "W")],
-            groups: [group("g", "R", "e")],
+            groups: [group("g", "R", "e"), group("g2", "Other", "e", 1)],
+            subgroups: [subgroup("s", "Nested", "g", "e")],
             links: [link("l1", "Keep", "https://keep/", "g", "e"),
                     link("l2", "Destroy", "https://destroy/", "g", "e", { position: 1 })],
             activeEnvironmentId: "e"
         }));
 
-        bar = new TipsBar(new TipsViewModel(profiles), new TrashViewModel(appState));
+        answer = true;
+        asked = 0;
+        bar = new TipsBar(new TipsViewModel(profiles), new TrashViewModel(appState), async () => {
+            asked++;
+            return answer;
+        });
         bar.render(document.body);
 
         // The repository adopts writes made in another page, so a notification left pending
@@ -107,8 +116,46 @@ describe("TipsBar, as the trash", () => {
         expect(barEl().dispatchEvent(dragEvent("dragover"))).toBe(false);
     });
 
-    it("refuses a group, which would take every link in it", async () => {
+    const groups = () => Object.keys(appState.state$.get().groups).sort();
+
+    it("destroys a group dropped on it once confirmed, with everything in it", async () => {
         pickUp("group", "g");
+
+        // false means preventDefault was called: the bar offers itself for a group too.
+        expect(barEl().dispatchEvent(dragEvent("dragenter"))).toBe(false);
+
+        barEl().dispatchEvent(dragEvent("drop"));
+        await settled();
+
+        expect(asked).toBe(1);
+        expect(groups()).toEqual(["g2"]);
+        expect(links()).toEqual([]);
+        expect(Object.keys(appState.state$.get().subgroups)).toEqual([]);
+    });
+
+    it("keeps a group whose deletion was not confirmed", async () => {
+        answer = false;
+        pickUp("group", "g");
+
+        barEl().dispatchEvent(dragEvent("drop"));
+        await settled();
+
+        expect(asked).toBe(1);
+        expect(groups()).toEqual(["g", "g2"]);
+        expect(links()).toEqual(["l1", "l2"]);
+    });
+
+    it("does not ask before destroying a link", async () => {
+        pickUp("link", "l2");
+
+        barEl().dispatchEvent(dragEvent("drop"));
+        await settled();
+
+        expect(asked).toBe(0);
+    });
+
+    it("refuses a subgroup", async () => {
+        pickUp("subgroup", "s");
 
         // true means nothing cancelled it: the bar is not a target for this.
         expect(barEl().dispatchEvent(dragEvent("dragenter"))).toBe(true);
@@ -116,14 +163,15 @@ describe("TipsBar, as the trash", () => {
         barEl().dispatchEvent(dragEvent("drop"));
         await settled();
 
-        expect(links()).toEqual(["l1", "l2"]);
+        expect(Object.keys(appState.state$.get().subgroups)).toEqual(["s"]);
+        expect(asked).toBe(0);
     });
 
     it("wears the trash face at all times, so the stylesheet has one to show", () => {
         // Built once at render rather than when a drag starts: dragstart is the one moment in
         // a drag when the browser is measuring what is being picked up.
         expect(barEl().querySelector('.tips-bar__trash')?.textContent)
-            .toContain('Drop the link here to destroy it');
+            .toContain('Drop it here to destroy it');
     });
 
     it("hides the tip, not the bar, when the profile has dismissed tips", async () => {
