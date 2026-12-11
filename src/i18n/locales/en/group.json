@@ -31,6 +31,7 @@
     "moveLeft": "Move group left",
     "moveRight": "Move group right",
     "migrate": "Migrate to other space",
+    "copy": "Copy to other space",
     "delete": "Delete group",
     "deleteConfirmation": "All links and sub-groups associated to that group will be deleted."
   },
@@ -47,5 +48,17 @@
     "field": "Target space",
     "confirm": "Migrate",
     "nowhereToGo": "There is no other space to move this group into. Add one first."
+  },
+  "copyDialog": {
+    "title": "Copy group to another space",
+    "field": "Target space",
+    "confirm": "Copy",
+    "nowhereToGo": "There is no other space to copy this group into. Add one first."
+  },
+  "copyClash": {
+    "title": "A group of this name is already there",
+    "message": "“{workspace}” already has a group called “{group}”. Merge this group's links and subgroups into it, or replace it with a copy of this one?",
+    "merge": "Merge links and subgroups",
+    "replace": "Replace it"
   }
 }

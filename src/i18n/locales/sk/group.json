@@ -31,6 +31,7 @@
     "moveLeft": "Posunúť skupinu doľava",
     "moveRight": "Posunúť skupinu doprava",
     "migrate": "Presunúť na inú plochu",
+    "copy": "Kopírovať na inú plochu",
     "delete": "Zmazať skupinu",
     "deleteConfirmation": "Zmažú sa všetky odkazy a podskupiny, ktoré do tejto skupiny patria."
   },
@@ -47,5 +48,17 @@
     "field": "Cieľová plocha",
     "confirm": "Presunúť",
     "nowhereToGo": "Nie je iná plocha, na ktorú by sa dala skupina presunúť. Najprv nejakú pridajte."
+  },
+  "copyDialog": {
+    "title": "Kopírovať skupinu na inú plochu",
+    "field": "Cieľová plocha",
+    "confirm": "Kopírovať",
+    "nowhereToGo": "Nie je iná plocha, na ktorú by sa dala skupina skopírovať. Najprv nejakú pridajte."
+  },
+  "copyClash": {
+    "title": "Skupina s týmto názvom tam už je",
+    "message": "„{workspace}“ už má skupinu „{group}“. Zlúčiť do nej odkazy a podskupiny tejto skupiny, alebo ju nahradiť kópiou tejto?",
+    "merge": "Zlúčiť odkazy a podskupiny",
+    "replace": "Nahradiť ju"
   }
 }

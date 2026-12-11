@@ -35,6 +35,7 @@ import {favoriteField, isFavoriteAnswer} from "../partials/favoriteControls";
 import {SelectDialog} from "../partials/selectDialog";
 import { ChoiceDialog } from "../partials/choiceDialog";
 import { LinkSortOrder } from "../../backend/repository/linkSorting";
+import { GroupClashResolution } from "../../backend/repository/groupCopy";
 import { applyGroupSize, attachResizeHandle } from "../partials/groupResize";
 import { showNotice } from "../partials/confirmations";
 import { MAX_DESCRIPTION_LENGTH, MAX_NAME_LENGTH, MAX_TITLE_LENGTH, MAX_URL_LENGTH } from "../../backend/sync/SyncContracts";
@@ -320,6 +321,10 @@ export class GroupComponent extends AbstractComponent<GroupDTO, GroupViewModel> 
                 onClick: () => void this.actionMigrateToWorkspace()
             },
             {
+                actionTitle: t("group.menu.copy"),
+                onClick: () => void this.actionCopyToWorkspace()
+            },
+            {
                 actionTitle: t("group.menu.delete"),
                 dangerous: true,
                 dangerConfirmation: t("group.menu.deleteConfirmation"),
@@ -370,6 +375,44 @@ export class GroupComponent extends AbstractComponent<GroupDTO, GroupViewModel> 
             t("group.migrateDialog.confirm")
         ).ask();
         this.VIEW_MODEL.migrateToWorkspace(chosenWorkspaceId);
+    }
+
+    /**
+     * Copies the group into another workspace (#228): which one, as the move asks, and - when
+     * that workspace already has a group of this name - whether to merge into it or replace it.
+     */
+    private async actionCopyToWorkspace(): Promise<void> {
+        const workspaces: WorkspaceDTO[] = this.VIEW_MODEL.getWorkspacesToMigrateInto();
+        if (workspaces.length === 0) {
+            await showNotice(t("group.copyDialog.title"), t("group.copyDialog.nowhereToGo"));
+            return;
+        }
+        const workspaceId: string | null = await new SelectDialog<string>(
+            t("group.copyDialog.title"),
+            t("group.copyDialog.field"),
+            workspaces.map(workspace => ({ label: workspace.title, value: workspace.id })),
+            t("group.copyDialog.confirm")
+        ).ask();
+        if (!workspaceId) {
+            return;
+        }
+        if (!this.VIEW_MODEL.hasSameNamedGroupIn(workspaceId)) {
+            // Nothing to clash with: the resolution is not read.
+            this.VIEW_MODEL.copyToWorkspace(workspaceId, "merge");
+            return;
+        }
+        const workspace = workspaces.find(one => one.id === workspaceId)?.title ?? "";
+        const resolution = await new ChoiceDialog<GroupClashResolution | "cancel">(
+            t("group.copyClash.title"),
+            t("group.copyClash.message", { group: this.DTO.title, workspace }),
+            [
+                { label: t("group.copyClash.merge"), value: "merge" },
+                { label: t("group.copyClash.replace"), value: "replace", danger: true },
+                { label: t("common.cancel"), value: "cancel" }
+            ]).ask();
+        if (resolution && resolution !== "cancel") {
+            this.VIEW_MODEL.copyToWorkspace(workspaceId, resolution);
+        }
     }
 
     private renderLink(link: LinkDTO): HTMLElement {

@@ -12,6 +12,7 @@ import {ObservableValue} from "../utils/observableValue";
 import {LinkSortOrder} from "../backend/repository/linkSorting";
 import {GroupSize, GroupSizeRepository, groupSizeRepository} from "../backend/repository/GroupSizeRepository";
 import {isItemInGroupAndEnv, isRootGroupLink, isSubGroupLink, isSubGroup} from "./groupViewModelUtils"
+import { GroupClashResolution, sameNamedGroup } from "../backend/repository/groupCopy";
 
 
 
@@ -225,6 +226,27 @@ export class GroupViewModel extends AbstractViewModel<GroupDTO> {
             return;
         }
         this.REPOSITORY.moveGroupToWorkspace(this.DTO.id, workspaceId);
+    }
+
+    /**
+     * Whether the workspace already has a group this one's copy would clash with by name
+     * (#228) - which is when the user is asked to merge or replace.
+     *
+     * @param workspaceId the workspace the copy would go into
+     */
+    public hasSameNamedGroupIn(workspaceId: string): boolean {
+        return sameNamedGroup(this.REPOSITORY.state$.get(), workspaceId, this.DTO.title) !== null;
+    }
+
+    /**
+     * Copies this group, with its subgroups and links, into another workspace (#228).
+     *
+     * @param workspaceId the workspace to copy into
+     * @param resolution  what to do about a same-named group there; ignored when there is none
+     */
+    public copyToWorkspace(workspaceId: string, resolution: GroupClashResolution): void {
+        this.LOG.debug("copyToWorkspace", `groupId: ${this.DTO.id}, workspaceId: ${workspaceId}`);
+        void this.REPOSITORY.copyGroupToWorkspace(this.DTO.id, workspaceId, resolution);
     }
 
     public moveGroupUp(): void {

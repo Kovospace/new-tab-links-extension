@@ -15,6 +15,7 @@ import {fairUseRefusals, FairUseRefusals} from "./FairUseRefusals";
 import {planLimits$, premiumStanding$} from "./PremiumStanding";
 import {exampleFingerprintOf, withExampleFlagsSettled} from "../entity/ExampleData";
 import {LinkSortOrder, sortedIntoLinkSlots} from "./linkSorting";
+import {copyGroup, GroupClashResolution} from "./groupCopy";
 import {ImportedGroup} from "../entity/ImportedGroups";
 
 export class AppStateRepository {
@@ -655,6 +656,55 @@ export class AppStateRepository {
             subgroups: { ...this.state.subgroups, ...updatedSubgroups },
             links: { ...this.state.links, ...updatedLinks }
         };
+        return this.save();
+    }
+
+    /**
+     *  Copies a group, with everything under it, into another workspace (#228). The rules -
+     *  new identifiers, a same-named group merged into or replaced - are `copyGroup`'s.
+     *
+     *  Limits are checked on the result, whole, before anything is stored: a copy that would
+     *  not fit is refused rather than made in part.
+     *
+     *  @param id          the group to copy
+     *  @param workspaceId where the copy goes
+     *  @param resolution  what to do about a group of the same name there, when there is one
+     */
+    copyGroupToWorkspace(
+        id: string, workspaceId: string, resolution: GroupClashResolution
+    ): Promise<AppState> {
+        this.LOG.debug("copyGroupToWorkspace", `id: ${id}, target: ${workspaceId}, ${resolution}`);
+
+        if (!this.state.groups[id] || !this.checkEnvironmentExists(workspaceId)) {
+            console.error(`Cannot copy group ${id} into workspace ${workspaceId}`);
+            return Promise.resolve(this.state);
+        }
+        const copied = copyGroup(
+            this.state, id, workspaceId, this.getOrderForNewGroup(workspaceId), resolution);
+
+        const groupsAdded = Object.values(copied.groups)
+            .filter(group => group.environmentId === workspaceId).length
+            - Object.values(this.state.groups)
+                .filter(group => group.environmentId === workspaceId).length;
+        if (this.refused(refusalOfMoreGroups(
+            this.state, workspaceId, groupsAdded, this.limits(), this.isPremium()))) {
+            return Promise.resolve(this.state);
+        }
+        const subgroupsIn = (records: Pick<AppState, "subgroups">, groupId: string) =>
+            Object.values(records.subgroups).filter(subgroup => subgroup.groupId === groupId).length;
+        for (const group of Object.values(copied.groups).filter(one => one.environmentId === workspaceId)) {
+            const adding = subgroupsIn(copied, group.id) - subgroupsIn(this.state, group.id);
+            if (this.refused(refusalOfMoreSubgroups(
+                this.state, group.id, adding, this.limits(), this.isPremium()))) {
+                return Promise.resolve(this.state);
+            }
+        }
+        const linksAdded = linksInWorkspace(copied, workspaceId) - linksInWorkspace(this.state, workspaceId);
+        if (linksAdded > 0 && !this.roomForLinks(workspaceId, linksAdded)) {
+            return Promise.resolve(this.state);
+        }
+
+        this.state = { ...this.state, ...copied };
         return this.save();
     }
 
