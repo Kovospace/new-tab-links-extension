@@ -264,12 +264,61 @@ export class NewTabPage {
      *
      *  @param title the link's title as the page shows it
      */
-    async openLinkContextMenu(title: string): Promise<void> {
+    async openLinkContextMenu(title: string, across = 0.5): Promise<void> {
         const link = this.page.locator("link-container").filter({ hasText: title }).first();
         const box = (await link.boundingBox())!;
-        await this.movePointerTo(box.x + box.width * 0.5, box.y + box.height * 0.5);
-        await this.page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5, { button: "right" });
+        // `across`: where along the row, 0 to 1 - the menu opens to the right of it, so a click
+        // near the row's end leaves the titles below it in view.
+        await this.movePointerTo(box.x + box.width * across, box.y + box.height * 0.5);
+        await this.page.mouse.click(box.x + box.width * across, box.y + box.height * 0.5, { button: "right" });
         await this.page.locator("options-menu.visible").waitFor();
+    }
+
+    /** Clicks an item of the open menu, found by its wording key ("link.menu.duplicate"). */
+    async chooseMenuItem(key: string): Promise<void> {
+        await this.page.locator(this.menuItem(key)).first().click();
+        await this.pointerAway();
+    }
+
+    /**
+     *  Switches to another workspace the way a user does - its button in the header's switcher -
+     *  and waits until its groups are drawn.
+     *
+     *  @param name the workspace's name as the switcher shows it
+     */
+    async openWorkspace(name: string): Promise<void> {
+        await this.page.locator("button.action-switch-workspace", { hasText: name }).first().click();
+        await this.page.locator("button.action-switch-workspace.active", { hasText: name }).first()
+            .waitFor({ timeout: 5_000 }).catch(() => undefined);
+        await this.page.waitForSelector("workspace-plane link-group");
+        await this.pointerAway();
+        await this.page.waitForTimeout(400);
+    }
+
+    /**
+     *  Picks a group up by its heading and holds it over the bar at the bottom of the
+     *  workspace - the trash while something is carried - pointer drawn. The scene lets go
+     *  (`page.mouse.up()`) after shooting, which drops it there.
+     *
+     *  @param index the group's place on the page, from 0
+     */
+    async holdGroupOverTrash(index: number): Promise<void> {
+        const head = (await this.group(index).locator("link-group-head").first().boundingBox())!;
+        const startX = head.x + head.width * 0.3;
+        const startY = head.y + head.height / 2;
+        await this.page.mouse.move(startX, startY);
+        await this.page.mouse.down();
+        await this.page.mouse.move(startX + 10, startY + 10, { steps: 3 });
+        // The bar turns into the trash once the drag has begun; measured before, it is the tip face.
+        const trash = this.page.locator(".tips-bar").first();
+        await trash.waitFor({ state: "visible" });
+        const bar = (await trash.boundingBox())!;
+        // In its padding at the right end, so the pointer covers no word in either language.
+        const overX = bar.x + bar.width - 8;
+        const overY = bar.y + bar.height * 0.45;
+        await this.page.mouse.move(overX, overY, { steps: 15 });
+        await this.page.waitForTimeout(400);
+        await this.movePointerTo(overX, overY);
     }
 
     /**
@@ -636,17 +685,23 @@ export class NewTabPage {
     /**
      *  Adds a group with links at the end of the open workspace, straight into storage - as
      *  if it had been filled over time - and reloads.
+     *
+     *  @param workspace another workspace's name to add it to instead; the open one stays open
      */
-    async addGroup(title: string, links: { title: string; url: string }[]): Promise<void> {
-        await this.page.evaluate(async ({ title, links }) => {
+    async addGroup(title: string, links: { title: string; url: string }[], workspace?: string): Promise<void> {
+        await this.page.evaluate(async ({ title, links, workspace }) => {
             const { profile_registry: registry } = await chrome.storage.local.get("profile_registry") as {
                 profile_registry: { activeProfileId: string } };
             const key = `app_state_${registry.activeProfileId}`;
             const { [key]: state } = await chrome.storage.local.get(key) as { [key: string]: {
                 activeEnvironmentId: string;
+                environments: Record<string, { id: string; name: string }>;
                 groups: Record<string, { environmentId: string; order?: number }>;
                 links: Record<string, object> } };
-            const environmentId = state.activeEnvironmentId;
+            // Another workspace than the open one, by its name, when one is given.
+            const environmentId = workspace
+                ? Object.values(state.environments).find(environment => environment.name === workspace)!.id
+                : state.activeEnvironmentId;
             const order = Math.max(-1, ...Object.values(state.groups)
                 .filter(group => group.environmentId === environmentId).map(group => group.order ?? 0)) + 1;
             const groupId = crypto.randomUUID();
@@ -658,7 +713,7 @@ export class NewTabPage {
                     position, createdAt: now - (links.length - position) * 60_000 };
             });
             await chrome.storage.local.set({ [key]: state });
-        }, { title, links });
+        }, { title, links, workspace });
         await this.reload();
     }
 
