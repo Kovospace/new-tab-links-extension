@@ -456,7 +456,8 @@ export class GroupComponent extends AbstractComponent<GroupDTO, GroupViewModel> 
                 t("group.mirrorClash.title"),
                 t("group.mirrorClash.message", {
                     group: this.DTO.title,
-                    workspaces: merging.map(name => `“${name}”`).join(", ")
+                    // Quoted the way the language quotes, not with English marks.
+                    workspaces: merging.map(name => t("group.mirrorClash.spaceName", { name })).join(", ")
                 }),
                 [
                     { label: t("group.mirrorClash.merge"), value: "merge" },
