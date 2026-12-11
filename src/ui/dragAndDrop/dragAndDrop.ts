@@ -247,12 +247,12 @@ export function makeReorderTarget(
  *
  *  @param element the container
  *  @param accepts what it will take
- *  @param onDrop  what to do with it
+ *  @param onDrop  what to do with it; told the kind too, for a target that takes more than one
  */
 export function makeContainerTarget(
     element: HTMLElement,
     accepts: Accepts,
-    onDrop: (draggedId: string) => void
+    onDrop: (draggedId: string, kind: DragKind) => void
 ): void {
 
     // Both, for the reason above: a drop is allowed only where dragenter and dragover have
@@ -297,7 +297,7 @@ export function makeContainerTarget(
         // here, so reaching this line means the container itself was the target.
         event.stopPropagation();
         unmark(element);
-        onDrop(carrying.id);
+        onDrop(carrying.id, carrying.kind);
     });
 }
 

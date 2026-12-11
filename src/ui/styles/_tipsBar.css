@@ -5,8 +5,8 @@
    rather than in the pinned page footer: the tips belong to the columns screen
    and move with it.
 
-   While a link is being dragged the same bar turns red and offers to destroy
-   it. The same bar and not a second one beside it, because what says "this is
+   While a link or a group is being dragged the same bar turns red and offers
+   to destroy it (a group only once confirmed, #231). The same bar and not a second one beside it, because what says "this is
    dangerous now" is the colour changing under something that was already there,
    and a colour cannot transition between two elements.
 
@@ -88,7 +88,7 @@
    carrying something is a bin nobody uses. Sticky brings it to the near edge
    without moving it out of the plane it belongs to.
 */
-html.dnd-active[data-dnd-kind="link"] .tips-bar {
+html.dnd-active:is([data-dnd-kind="link"], [data-dnd-kind="group"]) .tips-bar {
     display: flex;
     background-color: var(--color-button-danger-background);
     color: var(--color-button-active-text);
@@ -97,11 +97,11 @@ html.dnd-active[data-dnd-kind="link"] .tips-bar {
     z-index: 2;
 }
 
-html.dnd-active[data-dnd-kind="link"] .tips-bar__tip {
+html.dnd-active:is([data-dnd-kind="link"], [data-dnd-kind="group"]) .tips-bar__tip {
     display: none;
 }
 
-html.dnd-active[data-dnd-kind="link"] .tips-bar__trash {
+html.dnd-active:is([data-dnd-kind="link"], [data-dnd-kind="group"]) .tips-bar__trash {
     display: flex;
 }
 
@@ -114,7 +114,7 @@ html.dnd-active[data-dnd-kind="link"] .tips-bar__trash {
    overruled: it is the colour this UI uses for where something is going, and
    here it is not going anywhere.
 */
-html.dnd-active[data-dnd-kind="link"] .tips-bar.dnd-over-into {
+html.dnd-active:is([data-dnd-kind="link"], [data-dnd-kind="group"]) .tips-bar.dnd-over-into {
     background-color: var(--color-button-danger-background-hover);
     box-shadow: inset 0 0 0 0.125em var(--color-component-text);
 }

@@ -2,7 +2,7 @@ import { AppStateRepository, appStateRepository } from "../backend/repository/Ap
 import { Logger } from "../utils/logger";
 
 /**
- *  View model behind the trash the tips bar becomes while a link is being dragged.
+ *  View model behind the trash the tips bar becomes while a link or a group is being dragged.
  *
  *  It does not extend AbstractViewModel, for the reason BookmarkViewModel does not: that base
  *  class maps AppState onto a component's DTO and redraws on every change, and this has no DTO
@@ -19,6 +19,10 @@ import { Logger } from "../utils/logger";
  *  drag across the whole page onto a bar that has turned red is at least as deliberate as
  *  either. A question raised in the middle of a drag would also have to be answered after the
  *  gesture that asked it had ended, which is the worst moment to be asked anything.
+ *
+ *  **A group is asked about** (#231), by the bar, once the drop has landed - exactly as the
+ *  group menu's "Delete group" asks. A group carries every link and subgroup in it, which is
+ *  more than one gesture should destroy unasked.
  */
 export class TrashViewModel {
 
@@ -41,5 +45,16 @@ export class TrashViewModel {
     public async destroyLink(id: string): Promise<void> {
         await this.appState.deleteLink(id);
         this.LOG.log("destroyLink", `Link ${id} dropped on the trash and deleted`);
+    }
+
+    /**
+     *  Destroys a group with its subgroups and links, for good. Asked about before this is
+     *  called - see the note on the class.
+     *
+     *  @param id the group that was dropped on the bar
+     */
+    public async destroyGroup(id: string): Promise<void> {
+        await this.appState.deleteGroup(id);
+        this.LOG.log("destroyGroup", `Group ${id} dropped on the trash and deleted`);
     }
 }

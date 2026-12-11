@@ -701,13 +701,13 @@ space when there is little to show, and below the columns when there is a lot.
   stored, synchronised identifier - never rename one, and keep it within `MAX_TIP_ID_LENGTH`.
   The list is pruned (unknown ids, `MAX_DISMISSED_TIPS`) only where "I know" writes it; a pull
   stores it exactly as the account holds it. There is no way back from Settings yet.
-- **While a link is being dragged the same bar is the trash.** Turning red under something
+- **While a link or a group is being dragged the same bar is the trash.** Turning red under something
   that was already there is what says "this is dangerous now", and a colour cannot transition
   between two elements - so it is one bar with two faces, both built at render, and the
   stylesheet shows one. Which one is keyed off `data-dnd-kind` on the root element, so nothing
-  here listens for a drag. It takes a link and nothing else: a subgroup carries its links and
-  a group carries both, and one gesture should not be able to destroy that much. The drop is
-  not confirmed, exactly as the delete button on a link is not.
+  here listens for a drag. It takes a link, not confirmed - exactly as the delete button on a
+  link is not - and a group (#231), confirmed first in the group menu's own words, since a
+  group carries its subgroups and links. A subgroup is refused.
 - **The bar is drawn for the trash even when tips are hidden**, which is why `hidden` sits on
   the tip face and not on the bar. Keyed on the tip being there, the trash would quietly not
   exist for everyone who has ever pressed "hide tips".

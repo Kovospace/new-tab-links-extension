@@ -6,7 +6,7 @@
   "previous": "Predchádzajúci tip",
   "next": "Ďalší tip",
   "hide": "Skryť tipy",
-  "trash": "Sem pustite odkaz a zmaže sa",
+  "trash": "Pustite ho sem a zmaže sa",
   "hideConfirmation": {
     "title": "Skryť tipy?",
     "message": "Tipy sa prestanú zobrazovať v tomto profile, na každom zariadení, kde ste prihlásení. Vrátiť sa dajú v Nastaveniach v menu aplikácie.",

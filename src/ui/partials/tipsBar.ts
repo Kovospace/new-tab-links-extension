@@ -16,7 +16,8 @@ import { CLASS_ACTION_DANGER } from '../../constants';
  * itself from the view model rather than deciding anything: which tip is on screen, whether
  * tips are shown at all, and where "tell me more" leads are all its business.
  *
- * **The trash.** While a link is being dragged the same bar turns red and offers to destroy it.
+ * **The trash.** While a link or a group is being dragged the same bar turns red and offers to
+ * destroy it.
  * The same bar, and not a second one that appears beside it, because the thing that says "this
  * is now dangerous" is the colour changing under something that was already there - and a
  * colour cannot transition between two elements.
@@ -26,8 +27,9 @@ import { CLASS_ACTION_DANGER } from '../../constants';
  * component sets itself, and what would be paid is two document listeners per page and a
  * second opinion about when a drag is in flight.
  *
- * **Only a link.** A subgroup carries its links with it and a group carries both; dropping
- * either here would destroy a great deal on one gesture, and neither is what was asked for. A
+ * **A link, or a group once confirmed** (#231). A group carries its subgroups and links, so a
+ * group dropped here is asked about first, in the words of the group menu's "Delete group". A
+ * subgroup is refused: it has its own delete in its menu, and nobody asked for this one. A
  * closed tab is not destroyed here either - it is a record of something that happened, and the
  * panel it came from has its own way of forgetting one.
  */
@@ -35,6 +37,7 @@ export class TipsBar {
 
   private readonly viewModel: TipsViewModel;
   private readonly trash: TrashViewModel;
+  private readonly confirm: typeof confirmDestructiveAction;
 
   private container: HTMLElement | null = null;
 
@@ -45,14 +48,17 @@ export class TipsBar {
 
   /**
    * @param viewModel supplies the tip and stores the dismissal; injectable for testing
-   * @param trash     destroys a link dropped on the bar; injectable for testing
+   * @param trash     destroys a link or a group dropped on the bar; injectable for testing
+   * @param confirm   asks before a group goes; injectable for testing, since jsdom has no dialog
    */
   constructor(
     viewModel: TipsViewModel = new TipsViewModel(),
-    trash: TrashViewModel = new TrashViewModel()
+    trash: TrashViewModel = new TrashViewModel(),
+    confirm: typeof confirmDestructiveAction = confirmDestructiveAction
   ) {
     this.viewModel = viewModel;
     this.trash = trash;
+    this.confirm = confirm;
   }
 
   /**
@@ -72,9 +78,15 @@ export class TipsBar {
     this.container.appendChild(this.tipEl);
     this.container.appendChild(this.buildTrash());
 
-    // Links only - see the note on the class. A drop is not confirmed, for the same reason
-    // the delete button on a link is not.
-    makeContainerTarget(this.container, 'link', id => void this.trash.destroyLink(id));
+    // Links and groups - see the note on the class. A link is not confirmed, for the same
+    // reason the delete button on a link is not; a group is.
+    makeContainerTarget(this.container, ['link', 'group'], (id, kind) => {
+      if (kind === 'group') {
+        void this.destroyGroupWhenConfirmed(id);
+      } else {
+        void this.trash.destroyLink(id);
+      }
+    });
 
     host.appendChild(this.container);
 
@@ -149,8 +161,17 @@ export class TipsBar {
     this.tipEl.appendChild(controls);
   }
 
+  /** Asks as the group menu's "Delete group" does, then destroys the group. */
+  private async destroyGroupWhenConfirmed(id: string): Promise<void> {
+    const confirmed = await this.confirm(
+      t('group.menu.delete'), t('group.menu.deleteConfirmation'), t('group.menu.delete'));
+    if (confirmed) {
+      await this.trash.destroyGroup(id);
+    }
+  }
+
   /**
-   * The face the bar wears while a link is being carried.
+   * The face the bar wears while a link or a group is being carried.
    *
    * The sentence is in the document rather than in the stylesheet's `content`, unlike the
    * "TIP:" in front of a tip: this one is a sentence addressed to the user, and a sentence in
