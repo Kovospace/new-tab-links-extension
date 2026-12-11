@@ -54,6 +54,8 @@ WHY TABILINKS
   - profiles meant for roles (work, home)
   - spaces for topics
   - groups and subgroups for categories of links within that topic
+  - one group can be shown on every space - search engines, AI chat, mail - the same links everywhere, its own place and size in each space
+  - copy a group to another space, duplicate a link, drop a link or a whole group on the trash
 • Save in one click, find in one:
   - right-click any page or link → Tabilinks › Flash save, Add bookmark or Save to group
   - Alt+Shift+F flash-saves the page you are on - or let Flash save stand alone in the menu
@@ -152,6 +154,8 @@ PREČO TABILINKS
   - profily pre role (práca, domov)
   - plochy pre témy
   - skupiny a podskupiny pre kategórie odkazov v rámci témy
+  - jednu skupinu môžete zobraziť na každej ploche - vyhľadávače, AI chat, poštu - všade rovnaké odkazy, na každej ploche vlastné miesto a veľkosť
+  - skupinu skopírujete na inú plochu, odkaz zduplikujete, odkaz aj celú skupinu pustíte do koša
 • Uložíte jedným klikom, nájdete jedným klikom:
   - pravým tlačidlom na stránku alebo odkaz → Tabilinks › Rýchle uloženie, Pridať záložku alebo Uložiť do skupiny
   - Alt+Shift+F rýchlo uloží stránku, na ktorej ste - alebo nechajte Rýchle uloženie v ponuke samotné
@@ -299,11 +303,13 @@ Then tick all three certifications:
 ```
 The extension works without an account. Opening a new tab after installing shows a space called "My space", headed "Welcome to Tabilinks!", with six tiles: "Create first group", "Import bookmarks from the browser" (asks for the optional bookmarks permission, then lets you tick which folders become groups), "Log in / set up sync", "Import links from a backup file", "Load example groups and links" (the quickest way to see everything below) and "Cancel".
 
-New in this version:
-- Favorites: turn them on in menu (three dots, top right) → Settings → "Functions" → "Favorites". A circle appears beside every link; click it to mark a favorite. Favorites are listed in the side panel's "Favorites" card and in the toolbar popup.
-- Right-click any web page or link → "Tabilinks" → "Flash save" saves it at once into a "Flash save" group (made the first time; the toolbar icon shows a tick), "Add bookmark…" opens the popup, "Save to group" lists the groups. Alt+Shift+F flash-saves the current page. Settings → "UI and behavior" → "Browser context menu actions" → "Fast-paced link grabbing" leaves only "Tabilinks: Flash save" in the menu.
-- Settings → "UI and behavior" → "Accent colour": seven colours; amber, the colour of the new logo, is the default.
-- Drag a group's bottom-right corner to resize it; the group's menu (three dots) has "Sort links".
+New in this version (load the example groups first, then add a second space with "Add space" in the space's menu, the three dots beside its name):
+- A group's menu (three dots on the group) → "Show on all spaces": every space gets a copy of the group. Add or rename a link in it, switch to the other space - the copy there has changed too. Drag the group to another column, or resize it by its corner, in one space - the other space keeps its own place and size. The line under the group's name and its resize corner turn the accent colour. If the other space already had a group of the same name, a dialog offers "OK, merge them". Unticking keeps every copy; "Delete group" deletes only the copy in the open space.
+- A group's menu → "Copy to other space": choose a space and press "Copy". Copy it there a second time: a dialog offers "Merge links and subgroups", "Replace it" or "Cancel".
+- Right-click a link → "Duplicate link": a copy appears right below it.
+- Drag a group onto the red bar at the bottom of the page ("Drop it here to destroy it"): a confirmation asks before the group is deleted. A link dropped there is deleted at once, as before.
+
+Since the previous version: favorites (Settings → "Functions" → "Favorites"), the right-click "Tabilinks" menu with "Flash save" (Alt+Shift+F), seven accent colours (Settings → "UI and behavior"), and resizing a group by its bottom-right corner with "Sort links" in its menu.
 
 Appearance: Settings → "UI and behavior" sets the theme (light/dark) and the theme style (flat/Aero); Settings → "Background" chooses one of sixteen pictures or uploads one. Built-in pictures are downloaded from https://tabilinks.app/backgrounds/ when chosen; a fresh install starts on one of them.
 

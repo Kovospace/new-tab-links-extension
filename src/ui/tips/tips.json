@@ -273,5 +273,49 @@
       "en": "/tips/import-bookmarks",
       "sk": "/sk/tips/import-bookmarks"
     }
+  },
+  {
+    "id": "groups-on-every-space",
+    "text": {
+      "en": "Keep a group the same on every space: tick \"Show on all spaces\" in its menu. Edit it anywhere and every copy follows; each space keeps its own place and size for it.",
+      "sk": "Majte skupinu na každej ploche rovnakú: v jej ponuke zaškrtnite „Zobraziť na všetkých plochách“. Upravte ju kdekoľvek a všetky kópie ju nasledujú; každá plocha si drží vlastné miesto a veľkosť."
+    },
+    "url": {
+      "en": "/tips/groups-on-every-space",
+      "sk": "/sk/tips/groups-on-every-space"
+    }
+  },
+  {
+    "id": "copy-group-to-another-space",
+    "text": {
+      "en": "Want a group in another space too? Choose \"Copy to other space\" in its menu - and merge it into a group of the same name there, or replace that one.",
+      "sk": "Chcete skupinu aj na inej ploche? V jej ponuke zvoľte „Kopírovať na inú plochu“ - a zlúčte ju so skupinou s rovnakým názvom, alebo ju nahraďte."
+    },
+    "url": {
+      "en": "/tips/copy-group-to-another-space",
+      "sk": "/sk/tips/copy-group-to-another-space"
+    }
+  },
+  {
+    "id": "duplicate-link",
+    "text": {
+      "en": "Right-click a link and choose \"Duplicate link\" to put a copy right below it.",
+      "sk": "Kliknite na odkaz pravým tlačidlom a zvoľte „Duplikovať odkaz“ - hneď pod ním pribudne jeho kópia."
+    },
+    "url": {
+      "en": "/tips/duplicate-link",
+      "sk": "/sk/tips/duplicate-link"
+    }
+  },
+  {
+    "id": "drag-to-trash",
+    "text": {
+      "en": "Drag a link or a whole group onto the bar at the bottom of the page to delete it - a group asks first.",
+      "sk": "Pretiahnite odkaz alebo celú skupinu na pruh v spodnej časti stránky a zmaže sa - skupina sa najprv opýta."
+    },
+    "url": {
+      "en": "/tips/drag-to-trash",
+      "sk": "/sk/tips/drag-to-trash"
+    }
   }
 ]
