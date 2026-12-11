@@ -16,6 +16,7 @@ import {planLimits$, premiumStanding$} from "./PremiumStanding";
 import {exampleFingerprintOf, withExampleFlagsSettled} from "../entity/ExampleData";
 import {LinkSortOrder, sortedIntoLinkSlots} from "./linkSorting";
 import {copyGroup, GroupClashResolution} from "./groupCopy";
+import {mirrorGroup, mirrorsForWorkspace, reconcileMirrors, sameNamedElsewhere, unmirrorGroup} from "./groupMirroring";
 import {ImportedGroup} from "../entity/ImportedGroups";
 
 export class AppStateRepository {
@@ -160,11 +161,29 @@ export class AppStateRepository {
     }
 
     private async save(): Promise<AppState> {
+        this.state = this.withMirrorsReconciled(this.state);
         this.state = withExampleFlagsSettled(this.state);
         await this.datasource.save(APP_STATE_PREFIX + this.state.activeProfileId, this.state);
         this.state$.set(this.state);
         this.announcePersisted();
         return this.state;
+    }
+
+    /**
+     *  The copies of every mirrored group made alike after a change made here (#229) - by
+     *  comparing with what was last published, so the copy that changed is the one followed.
+     *
+     *  Only for a change within one profile: a profile switch is not an edit. Pulled data
+     *  never passes through here (it is stored by `saveProfileData` and adopted), so what the
+     *  account holds is stored exactly as it holds it.
+     */
+    private withMirrorsReconciled(state: AppState): AppState {
+        const previous = this.state$.get();
+        if (!previous || previous.activeProfileId !== state.activeProfileId) {
+            return state;
+        }
+        const reconciled = reconcileMirrors(previous, state, state.activeEnvironmentId ?? null);
+        return reconciled === state ? state : { ...state, ...reconciled };
     }
 
     /** Persists state to storage without firing state$ — use when the UI updates itself directly. */
@@ -326,6 +345,8 @@ export class AppStateRepository {
                 } satisfies Environment
             }
         };
+        // Every group shown on all workspaces gets its copy here too (#229).
+        this.state = { ...this.state, ...mirrorsForWorkspace(this.state, id, 0) };
         return this.save();
     }
 
@@ -602,6 +623,10 @@ export class AppStateRepository {
         if (group.environmentId === targetEnvironmentId) {
             return Promise.resolve(this.state);
         }
+        if (group.mirrorId) {
+            // Already on every workspace (#229); the menu does not offer this.
+            return Promise.resolve(this.state);
+        }
         const carried = Object.values(this.state.links)
             .filter(link => link.groupId === id && link.environmentId !== targetEnvironmentId).length;
         if (this.refused(refusalOfMoreGroups(
@@ -681,31 +706,84 @@ export class AppStateRepository {
         }
         const copied = copyGroup(
             this.state, id, workspaceId, this.getOrderForNewGroup(workspaceId), resolution);
-
-        const groupsAdded = Object.values(copied.groups)
-            .filter(group => group.environmentId === workspaceId).length
-            - Object.values(this.state.groups)
-                .filter(group => group.environmentId === workspaceId).length;
-        if (this.refused(refusalOfMoreGroups(
-            this.state, workspaceId, groupsAdded, this.limits(), this.isPremium()))) {
+        // Merged into a mirrored group, the content reaches its other copies too (#229).
+        const result = reconcileMirrors(this.state, copied, workspaceId);
+        if (this.refusedGrowth(result, Object.keys(this.state.environments))) {
             return Promise.resolve(this.state);
         }
+
+        this.state = { ...this.state, ...result };
+        return this.save();
+    }
+
+    /**
+     *  Shows a group on every workspace (#229): a copy in each, kept alike. Groups of the same
+     *  name elsewhere are merged in - the caller asks first (`sameNamedElsewhere`). Refused
+     *  whole when any workspace has no room for what it would receive.
+     *
+     *  @param id the group
+     */
+    mirrorGroupOnAllWorkspaces(id: string): Promise<AppState> {
+        const workspaceIds = Object.keys(this.state.environments);
+        const result = mirrorGroup(
+            this.state, id, workspaceIds, workspaceId => this.getOrderForNewGroup(workspaceId));
+        if (result === this.state || this.refusedGrowth(result, workspaceIds)) {
+            return Promise.resolve(this.state);
+        }
+        this.state = { ...this.state, ...result };
+        return this.save();
+    }
+
+    /** The groups of other workspaces that mirroring this one would merge in (#229). */
+    groupsMirroringWouldMerge(id: string): Group[] {
+        return sameNamedElsewhere(this.state, Object.keys(this.state.environments), id);
+    }
+
+    /**
+     *  Stops keeping a mirrored group's copies alike (#229). Every copy stays where it is, as an
+     *  ordinary group of its workspace.
+     */
+    stopMirroringGroup(id: string): Promise<AppState> {
+        if (!this.state.groups[id]?.mirrorId) {
+            return Promise.resolve(this.state);
+        }
+        this.state = { ...this.state, ...unmirrorGroup(this.state, id) };
+        return this.save();
+    }
+
+    /**
+     *  Whether a change that may add to several workspaces at once breaks a limit in any of
+     *  them; the refusal is published like any other. Checked on the whole result, before
+     *  anything is stored, so nothing is made in part.
+     *
+     *  @param result       the groups, subgroups and links after the change
+     *  @param workspaceIds the workspaces to check
+     */
+    private refusedGrowth(result: Pick<AppState, "groups" | "subgroups" | "links">, workspaceIds: string[]): boolean {
+        const groupsIn = (records: Pick<AppState, "groups">, workspaceId: string) =>
+            Object.values(records.groups).filter(group => group.environmentId === workspaceId).length;
         const subgroupsIn = (records: Pick<AppState, "subgroups">, groupId: string) =>
             Object.values(records.subgroups).filter(subgroup => subgroup.groupId === groupId).length;
-        for (const group of Object.values(copied.groups).filter(one => one.environmentId === workspaceId)) {
-            const adding = subgroupsIn(copied, group.id) - subgroupsIn(this.state, group.id);
-            if (this.refused(refusalOfMoreSubgroups(
-                this.state, group.id, adding, this.limits(), this.isPremium()))) {
-                return Promise.resolve(this.state);
+
+        for (const workspaceId of workspaceIds) {
+            if (this.refused(refusalOfMoreGroups(this.state, workspaceId,
+                groupsIn(result, workspaceId) - groupsIn(this.state, workspaceId),
+                this.limits(), this.isPremium()))) {
+                return true;
+            }
+            for (const group of Object.values(result.groups).filter(one => one.environmentId === workspaceId)) {
+                if (this.refused(refusalOfMoreSubgroups(this.state, group.id,
+                    subgroupsIn(result, group.id) - subgroupsIn(this.state, group.id),
+                    this.limits(), this.isPremium()))) {
+                    return true;
+                }
+            }
+            const linksAdded = linksInWorkspace(result, workspaceId) - linksInWorkspace(this.state, workspaceId);
+            if (linksAdded > 0 && !this.roomForLinks(workspaceId, linksAdded)) {
+                return true;
             }
         }
-        const linksAdded = linksInWorkspace(copied, workspaceId) - linksInWorkspace(this.state, workspaceId);
-        if (linksAdded > 0 && !this.roomForLinks(workspaceId, linksAdded)) {
-            return Promise.resolve(this.state);
-        }
-
-        this.state = { ...this.state, ...copied };
-        return this.save();
+        return false;
     }
 
     // Subgroup operations

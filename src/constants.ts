@@ -92,6 +92,8 @@ export const CLASS_GROUP_HEAD_ACTIONS: string = "cls-group-head-actions";
 export const CLASS_GROUP_EMPTY_HINT: string = "cls-group-empty-hint";
 /** A group resized by hand (#173), its corner handle, and the group while the corner is held. */
 export const CLASS_GROUP_RESIZED: string = "cls-group-resized";
+/** A group shown on every workspace (#229): its head line and resize corner in the accent colour. */
+export const CLASS_GROUP_MIRRORED: string = "cls-group-mirrored";
 export const CLASS_GROUP_RESIZE_HANDLE: string = "cls-group-resize-handle";
 export const CLASS_GROUP_RESIZING: string = "cls-group-resizing";
 

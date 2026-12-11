@@ -164,6 +164,13 @@ export interface SyncOperation {
      */
     favorite?: boolean;
 
+    /**
+     *  The mirror set a group's copy belongs to (#229), null when it is not mirrored. **Every
+     *  group upsert carries it**, null included: an upsert replaces the row, and one built
+     *  without it would stop the group being mirrored on every device.
+     */
+    mirrorId?: string | null;
+
     /** Whether a subgroup is folded away right now. */
     collapsed?: boolean;
     /** Whether a subgroup starts folded away. */
@@ -279,6 +286,8 @@ export interface SnapshotGroupDto {
     name: string;
     description: string | null;
     position: number;
+    /** Null for a group that is not mirrored; absent from a backend that does not store it yet (#229). */
+    mirrorId?: string | null;
     createdAt: string;
     updatedAt: string;
 }

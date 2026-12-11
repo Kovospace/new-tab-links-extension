@@ -30,6 +30,7 @@
     "resetSize": "Obnoviť veľkosť",
     "moveLeft": "Posunúť skupinu doľava",
     "moveRight": "Posunúť skupinu doprava",
+    "showOnAllWorkspaces": "Zobraziť na všetkých plochách",
     "migrate": "Presunúť na inú plochu",
     "copy": "Kopírovať na inú plochu",
     "delete": "Zmazať skupinu",
@@ -60,5 +61,10 @@
     "message": "„{workspace}“ už má skupinu „{group}“. Zlúčiť do nej odkazy a podskupiny tejto skupiny, alebo ju nahradiť kópiou tejto?",
     "merge": "Zlúčiť odkazy a podskupiny",
     "replace": "Nahradiť ju"
+  },
+  "mirrorClash": {
+    "title": "Zlúčiť skupiny s rovnakým názvom?",
+    "message": "Iné plochy už majú skupinu „{group}“: {workspaces}. Ich odkazy a podskupiny sa zlúčia do tejto skupiny a odvtedy bude skupina na každej ploche rovnaká.",
+    "merge": "OK, zlúčiť ich"
   }
 }

@@ -249,6 +249,28 @@ export class GroupViewModel extends AbstractViewModel<GroupDTO> {
         void this.REPOSITORY.copyGroupToWorkspace(this.DTO.id, workspaceId, resolution);
     }
 
+    /** Whether this group is shown on every workspace (#229). */
+    public isMirrored(): boolean {
+        return this.REPOSITORY.state$.get().groups[this.DTO.id]?.mirrorId !== undefined;
+    }
+
+    /** The names of the workspaces whose same-named group mirroring this one would merge in. */
+    public workspacesMirroringWouldMerge(): string[] {
+        const environments = this.REPOSITORY.state$.get().environments;
+        return this.REPOSITORY.groupsMirroringWouldMerge(this.DTO.id)
+            .map(group => environments[group.environmentId]?.name ?? "");
+    }
+
+    /** Puts a copy of this group on every workspace and keeps them alike (#229). */
+    public mirrorOnAllWorkspaces(): void {
+        void this.REPOSITORY.mirrorGroupOnAllWorkspaces(this.DTO.id);
+    }
+
+    /** Stops keeping this group's copies alike; every copy stays where it is (#229). */
+    public stopMirroring(): void {
+        void this.REPOSITORY.stopMirroringGroup(this.DTO.id);
+    }
+
     public moveGroupUp(): void {
         if ((this.DTO.order ?? 0) <= 0) return;
         this.REPOSITORY.moveGroupUp(this.DTO.id);

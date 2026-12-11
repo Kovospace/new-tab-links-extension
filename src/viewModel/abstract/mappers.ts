@@ -11,7 +11,8 @@ export const toGroupDTO = (group: Group): GroupDTO => ({
     id: group.id,
     title: group.title,
     description: group.description,
-    order: group.order ?? 0
+    order: group.order ?? 0,
+    mirrored: group.mirrorId !== undefined
 });
 
 export const toLinkDTO = (link: Link | undefined): LinkDTO | null => {
