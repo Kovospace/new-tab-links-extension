@@ -20,6 +20,7 @@
     "contextMenus",
     "favicon",
     "search",
+    "scripting",
     "unlimitedStorage"
   ],
   "optional_permissions": [

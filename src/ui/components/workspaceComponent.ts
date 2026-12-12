@@ -19,6 +19,7 @@ import { GroupViewModel } from "../../viewModel/groupViewModel";
 import { WorkspaceViewModel } from "../../viewModel/workspaceViewModel";
 import { AccountDTO, logInRequests$, SyncAccountViewModel } from "../../viewModel/syncAccountViewModel";
 import { syncStateViewModel } from "../../viewModel/syncStateViewModel";
+import { FastGrabbingMenuViewModel } from "../../viewModel/fastGrabbingMenuViewModel";
 import { ThemeMenuDTO, ThemeMenuViewModel } from "../../viewModel/themeMenuViewModel";
 
 // components layer
@@ -81,6 +82,7 @@ export class WorkspaceComponent extends AbstractComponent<WorkspaceDTO, Workspac
 
     /** The header's theme switcher; device preferences, so not tied to AppState either. */
     private themeMenuViewModel: ThemeMenuViewModel = new ThemeMenuViewModel();
+    private fastGrabbingMenuViewModel: FastGrabbingMenuViewModel = new FastGrabbingMenuViewModel();
 
     /**
      *  Every way into an account on this page - the application menu, the signed-out notice, a
@@ -301,14 +303,18 @@ export class WorkspaceComponent extends AbstractComponent<WorkspaceDTO, Workspac
         );
 
         this.accountViewModel.initialize();
+        const renderAccountMenu = (account: AccountDTO): void => accountMenu.updateOptions(
+            account.signedIn
+                ? this.buildSignedInAccountMenuItems(account)
+                : this.buildSignedOutAccountMenuItems());
         this.accountViewModel.observables.account
             .subscribe((account: AccountDTO) => {
-                accountMenu.updateOptions(
-                    account.signedIn
-                        ? this.buildSignedInAccountMenuItems(account)
-                        : this.buildSignedOutAccountMenuItems());
+                renderAccountMenu(account);
                 this.updateSignedOutNotice(account);
             });
+        // Ticked or unticked wherever the mode is changed - here, in Settings, on another page.
+        this.fastGrabbingMenuViewModel.enabled$.subscribe(() =>
+            renderAccountMenu(this.accountViewModel.observables.account.get()));
     }
 
     /**
@@ -412,6 +418,7 @@ export class WorkspaceComponent extends AbstractComponent<WorkspaceDTO, Workspac
                 actionTitle: t("sync.menu.register"),
                 onClick: () => this.accountViewModel.openRegistrationPage()
             },
+            ...this.fastGrabbingMenuItems(),
             ...this.settingsMenuItems()
         ];
     }
@@ -447,15 +454,32 @@ export class WorkspaceComponent extends AbstractComponent<WorkspaceDTO, Workspac
                 actionTitle: t("sync.menu.logOut"),
                 onClick: () => this.accountViewModel.logOut()
             },
+            ...this.fastGrabbingMenuItems(),
             ...this.settingsMenuItems()
+        ];
+    }
+
+    /**
+     *  The fast link grabbing switch, a section of its own between the account and Settings,
+     *  signed in or not: a mode turned on for a while and off again, so it is not left to Settings.
+     */
+    private fastGrabbingMenuItems(): OptionsMenuItem[] {
+        return [
+            { separator: true },
+            {
+                actionTitle: t("sync.menu.fastLinkGrabbing"),
+                noBorder: true,
+                checkable: true,
+                active: this.fastGrabbingMenuViewModel.enabled$.get(),
+                onClick: () => void this.fastGrabbingMenuViewModel.toggle()
+            }
         ];
     }
 
     /**
      *  Settings, last in the application menu whichever way that menu is built.
      *
-     *  Last and behind a separator because it is the only entry there that is not about the
-     *  account - and it is written once rather than at the end of both menus, so it cannot
+     *  Last and behind a separator because it is about neither the account nor saving links - and it is written once rather than at the end of both menus, so it cannot
      *  end up in two places or, worse, in only one of them.
      */
     private settingsMenuItems(): OptionsMenuItem[] {

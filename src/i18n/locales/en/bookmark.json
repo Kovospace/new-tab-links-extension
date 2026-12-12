@@ -48,6 +48,7 @@
     "saveAnyway": "Save this page",
     "tourPath": "/tour"
   },
+  "savedMessage": "Tabilinks - saved",
   "flashSave": {
     "groupName": "Flash save",
     "refusedTitle": "Flash save could not save this",

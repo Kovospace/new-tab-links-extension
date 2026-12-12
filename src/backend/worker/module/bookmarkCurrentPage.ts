@@ -5,6 +5,7 @@ import {
     storePendingNotice
 } from "../../../utils/bookmarkRequest";
 import { flashSave, FlashSaveOutcome } from "./flashSave";
+import { showSavedMessage } from "./savedMessage";
 import { ContextMenuMode, normalizeContextMenuMode } from "../../repository/DevicePreferencesRepository";
 import { FLASH_SAVE_COMMAND } from "../../../utils/extensionShortcuts";
 import { Logger } from "../../../utils/logger";
@@ -56,7 +57,8 @@ import {
  *  - **Add bookmark…**: the popup with the form, filled in.
  *  - **Save to group ▸**: the open workspace's groups, a group holding subgroups a submenu of its
  *    own. Choosing one saves there and then, with nothing to fill in.
- *  A save from the menu shows a tick on the toolbar icon. One that cannot be made - a group
+ *  A save says "Tabilinks - saved" on the page for a second (`savedMessage.ts`) and shows a tick on
+ *  the toolbar icon. One that cannot be made - a group
  *  deleted since the menu was drawn, a full workspace - falls back to the popup, which can say why.
  *
  *  Chrome has no "the menu is about to show" moment (Firefox's `menus.onShown` has no Chrome
@@ -395,6 +397,8 @@ async function menuItemClicked(
     if (!request) {
         return;
     }
+    // A worker woken by this very click speaks the browser's language until told the user's.
+    await readMenuPreferences();
 
     if (menuItemId === menu + FLASH_SUFFIX) {
         await flashSaveAndSay(request, tab?.id);
@@ -487,11 +491,13 @@ async function flashSaveActiveTab(tab: chrome.tabs.Tab | undefined): Promise<voi
         LOG.debug("flashSaveActiveTab", `Nothing to keep in ${active?.url ?? "that tab"}`);
         return;
     }
+    // As for the menu: the worker may have just been woken.
+    await readMenuPreferences();
     await flashSaveAndSay({ url: active.url, title: active.title ?? "", favIconUrl: active.favIconUrl }, active.id);
 }
 
 /**
- *  Flash-saves, queued behind any other save, and says how it went: a tick on the toolbar icon;
+ *  Flash-saves, queued behind any other save, and says how it went: "saved" (`showSaved`);
  *  the popup's form when there is no workspace to save into (it can make one); the popup with a
  *  notice when a limit refused it - a workspace with no room for the "Flash save" group says so.
  */
@@ -515,8 +521,14 @@ async function flashSaveAndSay(request: BookmarkRequest, tabId: number | undefin
     }
 }
 
-/** A tick on the toolbar icon of the tab the link came from, for a moment. */
+/**
+ *  Says on the page the link came from that it is saved, and puts a tick on the toolbar icon.
+ *  Both, because each can go unseen: a page may refuse the message, the icon may not be pinned.
+ */
 async function showSaved(tabId: number | undefined): Promise<void> {
+    if (tabId !== undefined) {
+        void showSavedMessage(tabId, t("bookmark.savedMessage"));
+    }
     try {
         await chrome.action.setBadgeBackgroundColor({ color: SAVED_BADGE_COLOR, tabId });
         await chrome.action.setBadgeText({ text: "✓", tabId });
