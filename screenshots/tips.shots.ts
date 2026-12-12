@@ -739,3 +739,153 @@ test.describe("import-bookmarks", () => {
         await shoot(shot("4"), { clip: await newTab.areaAround(["dialog[open]"], 16) });
     });
 });
+
+/*  The tips new in 0.6.0 (#228-#231), light like 0.5.0's. */
+
+/** Two spaces beside the examples', in the picture's language. */
+const MORE_SPACES: Record<string, string[]> = {
+    en: ["Work", "Home"],
+    sk: ["Práca", "Domov"],
+};
+
+/** A group of the second space's own, so a group arriving there lands in another column. */
+const WORK_GROUPS: Record<string, { title: string; links: { title: string; url: string }[] }[]> = {
+    en: [
+        { title: "Projects", links: [{ title: "GitHub", url: "https://github.com/" },
+            { title: "Jira", url: "https://www.atlassian.com/software/jira" }, { title: "Figma", url: "https://www.figma.com/" }] },
+        { title: "Docs", links: [{ title: "MDN", url: "https://developer.mozilla.org/" },
+            { title: "Notion", url: "https://www.notion.so/" }] },
+    ],
+    sk: [
+        { title: "Projekty", links: [{ title: "GitHub", url: "https://github.com/" },
+            { title: "Jira", url: "https://www.atlassian.com/software/jira" }, { title: "Figma", url: "https://www.figma.com/" }] },
+        { title: "Dokumentácia", links: [{ title: "MDN", url: "https://developer.mozilla.org/" },
+            { title: "Notion", url: "https://www.notion.so/" }] },
+    ],
+};
+
+/** Another space's own group of the Socials' name - what a copy or "show on all spaces" clashes with. */
+const SAME_NAMED_LINKS = [
+    { title: "Facebook", url: "https://www.facebook.com/" },
+    { title: "Instagram", url: "https://www.instagram.com/" },
+];
+
+test.describe("groups-on-every-space", () => {
+    const shot = (name: string) => `groups-on-every-space/${name}_3x`;
+    test.use({ preferences: { theme: "light" } });
+
+    test.beforeEach(async ({ newTab, language }) => {
+        await newTab.addWorkspaces(MORE_SPACES[language] ?? MORE_SPACES.en);
+        await newTab.chooseBackground(BACKGROUND);
+    });
+
+    // Ticked, its menu open again: the head's line and the resize corner in the accent colour.
+    test("a group's menu, show on all spaces ticked", async ({ newTab, shoot }) => {
+        await newTab.openGroupMenu(SOCIALS);
+        await newTab.chooseMenuItem("group.menu.showOnAllWorkspaces");
+        await newTab.page.locator("link-group.cls-group-mirrored").first().waitFor();
+        await newTab.openGroupMenu(SOCIALS);
+        await newTab.hoverMenuItem("group.menu.showOnAllWorkspaces");
+        await newTab.outline(newTab.menuItem("group.menu.showOnAllWorkspaces"), 3, 4);
+        await shoot(shot("1"), { clip: await newTab.areaAround(["link-group >> nth=1", "options-menu.visible"], 24) });
+    });
+
+    test("the merge groups of the same name dialog", async ({ newTab, shoot, t, language }) => {
+        const work = (MORE_SPACES[language] ?? MORE_SPACES.en)[0];
+        await newTab.addGroup(t("firstRun.examples.socials"), SAME_NAMED_LINKS, work);
+        await newTab.openGroupMenu(SOCIALS);
+        await newTab.chooseMenuItem("group.menu.showOnAllWorkspaces");
+        await newTab.page.locator("dialog[open]").last().waitFor();
+        await newTab.page.waitForTimeout(300);
+        await shoot(shot("2"), { clip: await newTab.areaAround(["dialog[open]"], 16) });
+    });
+
+    // The same group on two spaces: second column at its automatic size on the examples', third
+    // and made wider and taller on Work.
+    test("two spaces side by side, the same group placed and sized apart", async ({ newTab, shootSideBySide, language }) => {
+        const work = (MORE_SPACES[language] ?? MORE_SPACES.en)[0];
+        for (const group of WORK_GROUPS[language] ?? WORK_GROUPS.en) {
+            await newTab.addGroup(group.title, group.links, work);
+        }
+        await newTab.openGroupMenu(SOCIALS);
+        await newTab.chooseMenuItem("group.menu.showOnAllWorkspaces");
+        await newTab.page.locator("link-group.cls-group-mirrored").first().waitFor();
+        const clip = { x: 0, y: 0, width: 1280, height: 520 };
+        await shootSideBySide(shot("3"), clip, [
+            async () => newTab.pointerAway(),
+            async () => {
+                await newTab.openWorkspace(work);
+                // The copy on Work is the last column.
+                const copies = newTab.page.locator("link-group");
+                await newTab.dragResizeCorner(await copies.count() - 1, { x: 110, y: 70 });
+            },
+        ]);
+    });
+});
+
+test.describe("copy-group-to-another-space", () => {
+    const shot = (name: string) => `copy-group-to-another-space/${name}_3x`;
+    test.use({ preferences: { theme: "light" } });
+
+    test.beforeEach(async ({ newTab, language }) => {
+        await newTab.addWorkspaces(MORE_SPACES[language] ?? MORE_SPACES.en);
+        await newTab.chooseBackground(BACKGROUND);
+    });
+
+    test("a group's menu, copy to other space framed", async ({ newTab, shoot }) => {
+        await newTab.openGroupMenu(SOCIALS);
+        await newTab.hoverMenuItem("group.menu.copy");
+        await newTab.outline(newTab.menuItem("group.menu.copy"), 3, 4);
+        await shoot(shot("1"), { clip: await newTab.areaAround(["link-group >> nth=1", "options-menu.visible"], 24) });
+    });
+
+    // Work already has a group of this name: merge, replace or cancel.
+    test("the same-named group dialog", async ({ newTab, shoot, t, language }) => {
+        const work = (MORE_SPACES[language] ?? MORE_SPACES.en)[0];
+        await newTab.addGroup(t("firstRun.examples.socials"), SAME_NAMED_LINKS, work);
+        await newTab.openGroupMenu(SOCIALS);
+        await newTab.chooseMenuItem("group.menu.copy");
+        const choose = newTab.page.locator("dialog[open]").last();
+        await choose.waitFor();
+        await choose.locator("select").selectOption({ label: work });
+        await choose.getByRole("button", { name: t("group.copyDialog.confirm"), exact: true }).click();
+        await newTab.page.locator("dialog[open]", { hasText: t("group.copyClash.title") }).waitFor();
+        await newTab.pointerAway();
+        await newTab.page.waitForTimeout(300);
+        await shoot(shot("2"), { clip: await newTab.areaAround(["dialog[open] >> nth=-1"], 16) });
+    });
+});
+
+test.describe("duplicate-link", () => {
+    test.use({ preferences: { theme: "light" } });
+
+    // Duplicated once, then its menu open again from the row's far end, so the copy below shows.
+    test("a link's context menu, duplicate framed, the copy below", async ({ newTab, shoot }) => {
+        await newTab.chooseBackground(BACKGROUND);
+        await newTab.openLinkContextMenu("Spotify", 0.8);
+        await newTab.chooseMenuItem("link.menu.duplicate");
+        await newTab.page.locator("link-container", { hasText: "Spotify" }).nth(1).waitFor();
+        await newTab.openLinkContextMenu("Spotify", 0.8);
+        await newTab.hoverMenuItem("link.menu.duplicate");
+        await newTab.outline(newTab.menuItem("link.menu.duplicate"), 3, 4);
+        await shoot("duplicate-link/1_3x",
+            { clip: await newTab.areaAround(["link-group >> nth=2", "options-menu.visible"], 24) });
+    });
+});
+
+test.describe("drag-to-trash", () => {
+    const shot = (name: string) => `drag-to-trash/${name}_3x`;
+    test.use({ preferences: { theme: "light" } });
+
+    // Socials carried onto the bar, red; let go, the confirmation.
+    test("a group held over the trash, then the confirmation", async ({ newTab, shoot }) => {
+        await newTab.chooseBackground(BACKGROUND);
+        await newTab.holdGroupOverTrash(SOCIALS);
+        await shoot(shot("1"));
+        await newTab.page.mouse.up();
+        await newTab.page.locator("dialog[open]").last().waitFor();
+        await newTab.pointerAway();
+        await newTab.page.waitForTimeout(300);
+        await shoot(shot("2"), { clip: await newTab.areaAround(["dialog[open] >> nth=-1"], 16) });
+    });
+});

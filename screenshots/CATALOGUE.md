@@ -36,7 +36,7 @@ Status: **ready** = scenes exist and render; **planned** = asked for, no scenes 
 | Target | Status | Size, density | Used by | Notes |
 |---|---|---|---|---|
 | `store` | ready (6 pictures; the store takes 5) | 1280×800, 1× | Chrome Web Store listing, copied by hand into `store/materials/screenshots/<lang>/` | Order and content: `store/chrome-web-store-listing.md`, "Suggested screenshots". #4 (right-click submenu) cannot be rendered - browser UI. |
-| `tips` | every tip the website has (19; `saving-from-webpage` 1 is Chrome's own right-click menu and is not rendered) | 1280×800, 3× | website `public/images/<lang>/tips/<slug>/<name>_3x.png` | One `test.describe` and one folder per tip slug; names follow what is there now. `image-maintainer` derives `_2x`/`_1x` from `_3x` and converts to WebP. |
+| `tips` | every tip the website has (23; `saving-from-webpage` 1 is Chrome's own right-click menu and is not rendered) | 1280×800, 3× | website `public/images/<lang>/tips/<slug>/<name>_3x.png` | One `test.describe` and one folder per tip slug; names follow what is there now. `image-maintainer` derives `_2x`/`_1x` from `_3x` and converts to WebP. |
 | `demo` | planned | 3× | website `public/images/<lang>/demo/<n>_3x.png` | Numbered. |
 | `theme-showcase` | ready (6 pairs) | 1280×800, 3× | website `public/images/<lang>/theme-showcase/<n>-<dark\|light>_3x.png` | Every scene rendered once per theme (`for (const theme of ["light", "dark"])`), so a pair differs in the theme alone - the home page lays the dark one over the light one and clips it. |
 | `home-features` | planned | 3× | website `public/images/<lang>/home-features/<feature>/` | One folder per feature section. |
@@ -121,6 +121,13 @@ names each picture `<name>_3x`: the website derives the smaller densities itself
 | `tips` | resize-and-sort-groups › the sort links dialog | `resize-and-sort-groups/4_3x` | Close-up of the "Sort links" dialog |
 | `tips` | import-bookmarks › first run, the dialog, the space after it | `import-bookmarks/1_3x`, `3_3x`, `5_3x` | Light. The first-run welcome with the import tile framed; the dialog, every folder ticked; the space after Import. The browser's bookmarks are stood in (`standInBrowserBookmarks`) |
 | `tips` | import-bookmarks › the dialog over a limit | `import-bookmarks/4_3x` | 30 folders: the dialog names the groups limit, Import disabled |
+| `tips` | groups-on-every-space › a group's menu, show on all spaces ticked | `groups-on-every-space/1_3x` | Light, two more spaces (Work/Home, sk Práca/Domov, `MORE_SPACES`). Socials ticked "Show on all spaces", its menu open again, the item hovered and framed; the head line and resize corner in the accent colour |
+| `tips` | groups-on-every-space › the merge groups of the same name dialog | `groups-on-every-space/2_3x` | Work holds a "Socials" of its own: close-up of "Merge groups of the same name?" |
+| `tips` | groups-on-every-space › two spaces side by side, the same group placed and sized apart | `groups-on-every-space/3_3x` | The top 520px of Examples (Socials second, automatic size) beside Work (Projects, Docs, then Socials made wider and taller) |
+| `tips` | copy-group-to-another-space › a group's menu, copy to other space framed | `copy-group-to-another-space/1_3x` | Light. Socials' menu, "Copy to other space" hovered and framed |
+| `tips` | copy-group-to-another-space › the same-named group dialog | `copy-group-to-another-space/2_3x` | Socials copied to Work, which has a "Socials": close-up of the merge / replace / cancel dialog |
+| `tips` | duplicate-link › a link's context menu, duplicate framed, the copy below | `duplicate-link/1_3x` | Light. Spotify duplicated, then right-clicked at its row's end: "Duplicate link" hovered and framed, the copy under the original |
+| `tips` | drag-to-trash › a group held over the trash, then the confirmation | `drag-to-trash/1_3x`, `drag-to-trash/2_3x` | Light. Socials carried onto the bar, red, "Drop it here to destroy it", pointer drawn; let go, close-up of the "Delete group" confirmation |
 | `theme-showcase` | <theme> › home | `1-<theme>_3x` | The example workspace, background 6 |
 | `theme-showcase` | <theme> › recently closed › side panel, a row hovered | `2-<theme>_3x` | As store #2, background 6 |
 | `theme-showcase` | <theme> › search suggestions | `3-<theme>_3x` | As store #3, background 6 |
@@ -158,7 +165,7 @@ names each picture `<name>_3x`: the website derives the smaller densities itself
 | `hoverClosedTab(index)` | Hovers that row of Recently closed and draws the pointer on it |
 | `hoverSuggestion(kind)` | Hovers the first search suggestion of that kind and draws the pointer on it |
 | `openSubgroupMenu(index)` | Opens that subgroup's ⋮ menu (0 = first on the page) |
-| `openLinkContextMenu(title)` | Right-clicks the link with that title, pointer drawn where it clicked |
+| `openLinkContextMenu(title, across?)` | Right-clicks the link with that title (at `across` of its width, 0.5), pointer drawn where it clicked |
 | `hoverMenuItem(key)` | Hovers the open menu's item with that locale key's wording and draws the pointer |
 | `movePointerTo(x, y)` | Moves the pointer and draws it - headless pictures have none of their own |
 | `search(query)` | Types into the search bar, waits for suggestions |
@@ -189,8 +196,11 @@ names each picture `<name>_3x`: the website derives the smaller densities itself
 | `favoriteCircle(title)` / `markFavorites(titles)` / `hoverFavoriteCircle(title)` | A link's favorite circle; clicks circles to mark links; rests the pointer on one, drawn |
 | `group(index)` / `openGroupMenu(index)` | A group's column by its place from 0 (names differ per language); opens its ⋮ menu |
 | `resizeCorner(index)` / `dragResizeCorner(index, by, release?)` | A group's resize corner; drags it by `{x, y}` and returns where it ended - `release: false` holds it mid-drag, so touch nothing else before shooting |
-| `addGroup(title, links)` | Appends a group with links to the open space, straight into storage, and reloads |
+| `addGroup(title, links, workspace?)` | Appends a group with links to the open space - or the named one - straight into storage, and reloads |
 | `standInBrowserBookmarks(tree)` | Makes the bookmarks permission answer yes and `chrome.bookmarks.getTree()` return this tree - the test browser has none, and Chrome's prompt cannot be clicked |
+| `chooseMenuItem(key)` | Clicks the open menu's item with that locale key's wording |
+| `openWorkspace(name)` | Switches to that space by its switcher button and waits for its groups |
+| `holdGroupOverTrash(index)` | Picks a group up by its heading and holds it over the bar at the bottom - the trash - pointer drawn; the scene lets go after shooting |
 | `shootSideBySide(name, clip, steps)` (fixture) | Takes the same area once per step and joins the takes side by side with a narrow gap |
 
 ## Not yet possible
