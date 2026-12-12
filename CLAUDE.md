@@ -250,8 +250,8 @@ again.
 The extension's **action popup** - the bubble the browser draws under the toolbar icon - and a
 second entry point of its own. It exists because the two halves of the job live in different
 places: only the service worker can see the tab the user is looking at, and only a page can
-draw a form. Injecting the form into the visited site is what this avoids, and is why the
-feature needs no permission beyond `contextMenus`.
+draw a form. Injecting the form into the visited site is what this avoids. The one thing
+ever drawn in a visited site is the "saved" message, below.
 
 - **Three ways in, and only one of them is code here.** The toolbar icon and the keyboard
   shortcut (`_execute_action`, suggested Alt+Shift+D) are opened by the browser itself. The
@@ -277,7 +277,17 @@ feature needs no permission beyond `contextMenus`.
     are the popup's) and puts a tick on the toolbar icon; a save that cannot happen - a full
     workspace, a group deleted since the menu was drawn - falls back to the popup, which can
     say why.
-- **Or Flash save alone, at the menu's root** - Settings → UI and behavior → "Browser context
+- **"Tabilinks - saved" on the page, for one second** after every save from the worker - Flash
+  save, its shortcut, "Save to group" (`worker/module/savedMessage.ts`). `chrome.scripting`
+  draws it at the moment of the save; there is no content script, and nothing is read from the
+  page. `scripting` carries no warning of its own, so an update adding it disables nothing -
+  which `notifications` would, and the system would decide how long it stays. The function runs
+  in the page from its source alone, so it may use nothing from its own file. Where a page
+  refuses it (the Web Store, a site the user took access away from) the tick on the icon is
+  still there, for two seconds. The worker reads the language before saving: one woken by the
+  very click or shortcut would otherwise say it, and name the group, in the browser's language.
+- **Or Flash save alone, at the menu's root** - the application menu's "Fast link grabbing mode"
+  checkbox (`viewModel/fastGrabbingMenuViewModel.ts`), or Settings → UI and behavior → "Browser context
   menu actions", radio buttons, `contextMenuMode` (device preference, "standard" by default,
   "flashSave" for fast-paced link grabbing). Chrome folds an extension's entries into a submenu
   as soon as more than one applies to a click, and no API turns that off, so the only way to
