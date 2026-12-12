@@ -65,6 +65,7 @@
   "mirrorClash": {
     "title": "Zlúčiť skupiny s rovnakým názvom?",
     "message": "Iné plochy už majú skupinu „{group}“: {workspaces}. Ich odkazy a podskupiny sa zlúčia do tejto skupiny a odvtedy bude skupina na každej ploche rovnaká.",
-    "merge": "OK, zlúčiť ich"
+    "merge": "OK, zlúčiť ich",
+    "spaceName": "„{name}“"
   }
 }

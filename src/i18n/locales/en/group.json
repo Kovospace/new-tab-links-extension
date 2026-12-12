@@ -65,6 +65,7 @@
   "mirrorClash": {
     "title": "Merge groups of the same name?",
     "message": "Other spaces already have a group called “{group}”: {workspaces}. Their links and subgroups will be merged into this group, and from then on the group will look the same on every space.",
-    "merge": "OK, merge them"
+    "merge": "OK, merge them",
+    "spaceName": "“{name}”"
   }
 }

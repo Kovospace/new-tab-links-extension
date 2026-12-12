@@ -81,7 +81,10 @@ export class GroupViewModel extends AbstractViewModel<GroupDTO> {
             items: result,
             title: this.DTO.title,
             description: this.DTO.description,
-            order: this.DTO.order
+            order: this.DTO.order,
+            // From the state, not from the DTO the component was built with: ticking "Show on
+            // all spaces" changes the stored group, and the DTO would never hear of it (#229).
+            mirrored: attrs.groups[this.DTO.id]?.mirrorId !== undefined
         } satisfies GroupDTO);
     }
 
