@@ -6,8 +6,13 @@ from any space, while each space keeps its own place and size for it; **copy a g
 space**, merged into a group of the same name or replacing it; **duplicate a link** from its
 right-click menu; **drop a whole group on the trash**, after a confirmation.
 
+And saving that says so: **"Tabilinks - saved"** appears on the page for a second after a save from
+the right-click menu or with Alt+Shift+F, and **"Fast link grabbing mode"** is a checkbox in the new
+tab's menu, no longer only in Settings.
+
 Also in it: the search bar no longer runs past the edge of the window when the side panel opens
-under the pointer (#226).
+under the pointer (#226), and Flash save names its group in the language chosen in Settings even when
+the browser had put the extension's worker to sleep (#242).
 
 | Area | Pull requests |
 |---|---|
@@ -15,38 +20,29 @@ under the pointer (#226).
 | Copy a group to another space - merge / replace | #234 (#228) |
 | Duplicate a link | #232 (#230) |
 | A group dropped on the trash, confirmed | #233 (#231) |
+| "Tabilinks - saved" on the page; "Fast link grabbing mode" in the menu | #242 (no issue) |
+| Mirrored group drawn as one; Slovak quotes around space names | #240 (#229) |
 | Search bar beside the side panel opened by the pointer | #226 (no issue) |
 
 **What changes for the store:**
-- **Nothing in the manifest but the version.** No new permission, no new host, no new command;
-  `public/_locales` is unchanged, so the name and summary stay as they are.
-- **The account has to know about mirrored groups before this ships.** "Show on all spaces" is
-  stored on the account as `link_group.mirror_id` (migration V21 in `new-tab-links-migrations`,
-  stored and returned by the backend on `feature/229-group-mirroring`). An older backend ignores
-  the field - nothing breaks - but a mirrored group would come back unmirrored after the next
-  synchronisation. Deploy the migration image and the backend first (section 0).
-- **#236 has an English wording slip to fix before merging:** its menu item reads "Show on all
-  workspaces", but English says "space" everywhere since 0.5.0. The website tips, the changelog,
-  the listing and the test instructions all say **"Show on all spaces"** - change
-  `group.menu.showOnAllWorkspaces` in `src/i18n/locales/en/group.json` to match (the key itself
-  can stay). The Slovak "Zobraziť na všetkých plochách" is right.
+- **One new permission: `scripting`**, for the "Tabilinks - saved" message. Chrome shows no warning
+  for it, so the update disables nothing and asks the user nothing - but the Privacy tab needs its
+  justification, and the `<all_urls>` and `contextMenus` ones changed (section 2). No new host, no
+  new command; `public/_locales` is unchanged, so the name and summary stay as they are.
+- **The account already knows about mirrored groups**: migration V21 and the backend storing
+  `link_group.mirror_id` are merged, and the backend was released to the cluster on 2026-12-11.
 
 ---
 
 ## 0. Order of work
 
-1. **Account side first** - merge the V21 migration PR in `new-tab-links-migrations`, run its
-   **Build & push migrations image** workflow (it tags 0.0.21), then merge and deploy the backend
-   PR (`feature/229-group-mirroring`, which pins schema 0.0.21).
-2. **Fix the wording in #236** (above), then **merge the feature PRs** in this order: #232, #233,
-   #234, #236 (#236 contains #234's commit; merged after it, its diff is #229 alone).
-3. **Website** - the release PR on `feature/release-0.6.0` in `new-tab-links-frontend` (section 1).
-   Merge it and deploy the site.
-4. **Merge this PR** (`feature/release-0.6.0`), then build the zip from `main` (section 6).
-5. **Screenshots** - the five store pictures of 0.5.0 still describe the extension truthfully
+1. **Website** - the 0.6.0 pages are live. What #242 adds to the changelog and two tips (1f) is
+   on its own branch: merge it and deploy before submitting.
+2. **Merge this PR**; `tabilinks.zip` in it is the package to upload (section 6).
+3. **Screenshots** - the five store pictures of 0.5.0 still describe the extension truthfully
    (section 4); re-rendering for 0.6.0 is optional.
-6. **Paste** the descriptions (3) and the test instructions (5); the Privacy tab is unchanged (2).
-7. **Upload** `tabilinks.zip`, submit for review. Then move the cards Merged → Deployed (the board,
+4. **Paste** the Privacy tab (2), the descriptions (3) and the test instructions (5).
+5. **Upload** `tabilinks.zip`, submit for review. Then move the cards Merged → Deployed (the board,
    below).
 
 ## 1. Website — in the release PR
@@ -97,17 +93,31 @@ listing the pictures it should get - all of them can be rendered as scenes by `s
   favorites are named, that is a policy edit and moves the date.)
 - **FAQ, comparison, `public/i18n`:** nothing they say became untrue.
 
-## 2. Privacy tab — unchanged
+### 1f. Added for #242
+- **Changelog** (EN, SK): two lead bullets, a section "Saved, and it says so" and the worker
+  language fix.
+- **Tips** `flash-save` and `saving-from-webpage` (EN, SK): the message on the page, and the mode
+  switched from the menu as well as from Settings. No picture became wrong. The tour page already
+  describes both.
+- **Privacy policy:** unchanged - the message is drawn, nothing is read from the page or sent.
 
-No permission changed, and `tabs` is read for nothing new. **Data usage** is unchanged too:
-which groups are shown on every space travels with the groups, like a link's favorite mark.
+## 2. Privacy tab — one permission added, two justifications changed
+
+Paste from the table in `store/chrome-web-store-listing.md` (section 2 there):
+- **`scripting`** - new: shows the one-second message in the tab just saved from, reads nothing.
+- **`contextMenus`** - changed: the single-entry mode is also a checkbox in the new tab's menu.
+- **Host permission `<all_urls>`** - changed: also used to show that message.
+
+`tabs` is read for nothing new. **Data usage** is unchanged: which groups are shown on every space
+travels with the groups, like a link's favorite mark.
 
 ## 3. Store listing — detailed descriptions
 
 `store/chrome-web-store-listing.md` is updated; paste both descriptions whole. What changed, in
 both languages: "A real hierarchy" gains two lines - one group shown on every space with its own
 place and size in each, and copying a group, duplicating a link and dropping a link or a group on
-the trash.
+the trash. "Save in one click, find in one" says that the page confirms a save, and that fast link
+grabbing is switched from the menu.
 
 ## 4. Graphics
 
@@ -124,13 +134,14 @@ tip picture `groups-on-every-space/1`.
 The text in the listing (section 4 there) is rewritten for 0.6.0: how to get a second space, then
 "Show on all spaces" (edit in one space, see it in the other; move and resize independently; the
 merge question; untick; delete), "Copy to other space" with its merge/replace question,
-"Duplicate link", and a group dropped on the trash. The 0.5.0 features are kept as one line.
+"Duplicate link", a group dropped on the trash, the "Tabilinks - saved" message and "Fast link
+grabbing mode". The 0.5.0 features are kept as one line.
 Paste it whole; replace the reviewer account placeholders.
 
 ## 6. Package
 
-**Not built yet** - the feature PRs #232, #233, #234 and #236 are not merged. Once they and this
-PR are on `main`:
+`tabilinks.zip` is **rebuilt on 2026-12-12 from `main` with #242**; the one packaged earlier (#241)
+lacks it - do not upload that one. To build it again after any later change:
 
 ```
 npm test
@@ -139,12 +150,11 @@ unzip -p tabilinks.zip manifest.json | grep version     # "version": "0.6.0", ma
 npx web-ext lint --source-dir dist                      # 0 errors, the three expected warnings
 ```
 
-- `public/manifest.json` `"version": "0.6.0"`.
-- Review: no permission or host changed - expect the usual short review.
+- Checked for this package: 1129 tests pass, lint 0 errors and the three expected warnings.
+- Review: a permission was added, beside `<all_urls>` - it may take longer than 0.5.0 did.
 
 ## The board
 
-The cards shipping in 0.6.0 are #228, #229, #230 and #231 - in **In review** now, **Merged** once
-their PRs merge (set them back from Done by hand: the board moves a card to Done when `Closes #N`
-closes its issue). When the upload is submitted, move them to **Deployed**; when review passes, to
-**Done**. Released without an issue: the search bar fix (#226).
+The cards shipping in 0.6.0 are #228, #229, #230 and #231 - all in **Merged**. When the upload is
+submitted, move them to **Deployed**; when review passes, to **Done**. Released without an issue: the
+search bar fix (#226) and the saved message with the menu switch (#242).

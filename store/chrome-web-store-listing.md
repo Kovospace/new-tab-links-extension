@@ -58,7 +58,8 @@ WHY TABILINKS
   - copy a group to another space, duplicate a link, drop a link or a whole group on the trash
 • Save in one click, find in one:
   - right-click any page or link → Tabilinks › Flash save, Add bookmark or Save to group
-  - Alt+Shift+F flash-saves the page you are on - or let Flash save stand alone in the menu
+  - Alt+Shift+F flash-saves the page you are on, and a brief "saved" on the page tells you it worked
+  - collecting a lot? Fast link grabbing mode, one tick in the menu, leaves Flash save alone on right-click
   - mark favorites with a circle and reach them from the side panel and the toolbar popup
   - bring in your browser's bookmarks: folders become groups
 • Compatibility:
@@ -158,7 +159,8 @@ PREČO TABILINKS
   - skupinu skopírujete na inú plochu, odkaz zduplikujete, odkaz aj celú skupinu pustíte do koša
 • Uložíte jedným klikom, nájdete jedným klikom:
   - pravým tlačidlom na stránku alebo odkaz → Tabilinks › Rýchle uloženie, Pridať záložku alebo Uložiť do skupiny
-  - Alt+Shift+F rýchlo uloží stránku, na ktorej ste - alebo nechajte Rýchle uloženie v ponuke samotné
+  - Alt+Shift+F rýchlo uloží stránku, na ktorej ste, a krátky nápis na nej vám povie, že je uložená
+  - zbierate toho veľa? Režim rýchleho zbierania odkazov, jedno zaškrtnutie v ponuke, nechá na pravom tlačidle len Rýchle uloženie
   - obľúbené označíte krúžkom a máte ich v bočnom paneli aj v okne ikony na lište
   - prinesiete si záložky z prehliadača: priečinky sa stanú skupinami
 • Kompatibilita:
@@ -309,6 +311,8 @@ New in this version (load the example groups first, then add a second space with
 - A group's menu → "Copy to other space": choose a space and press "Copy". Copy it there a second time: a dialog offers "Merge links and subgroups", "Replace it" or "Cancel".
 - Right-click a link → "Duplicate link": a copy appears right below it.
 - Drag a group onto the red bar at the bottom of the page ("Drop it here to destroy it"): a confirmation asks before the group is deleted. A link dropped there is deleted at once, as before.
+- On any ordinary web page, right-click → "Tabilinks" → "Flash save" (or press Alt+Shift+F): "Tabilinks - saved" appears at the top right of the page for one second, and the toolbar icon shows a tick. This is the only use of the "scripting" permission.
+- The menu at the top right of the new tab page → "Fast link grabbing mode": while ticked, the browser's right-click menu offers the single entry "Tabilinks: Flash save". Untick it to get the full menu back.
 
 Since the previous version: favorites (Settings → "Functions" → "Favorites"), the right-click "Tabilinks" menu with "Flash save" (Alt+Shift+F), seven accent colours (Settings → "UI and behavior"), and resizing a group by its bottom-right corner with "Sort links" in its menu.
 
