@@ -140,8 +140,10 @@ Paste it whole; replace the reviewer account placeholders.
 
 ## 6. Package
 
-`tabilinks.zip` is **rebuilt on 2026-12-12 from `main` with #242**; the one packaged earlier (#241)
-lacks it - do not upload that one. To build it again after any later change:
+`tabilinks.zip` is **rebuilt on 2026-12-13**, with #242 and the interface polish made after it: a
+group's "+" opens a menu (Add link / Add subgroup), add items in menus are green, checkboxes, radio
+buttons, sliders and Settings headings wear the accent colour, and the space menu's "Add space",
+which always added a group, says "Add group". Earlier packages lack these - do not upload them. To build it again after any later change:
 
 ```
 npm test
@@ -150,7 +152,7 @@ unzip -p tabilinks.zip manifest.json | grep version     # "version": "0.6.0", ma
 npx web-ext lint --source-dir dist                      # 0 errors, the three expected warnings
 ```
 
-- Checked for this package: 1129 tests pass, lint 0 errors and the three expected warnings.
+- Checked for this package: 1131 tests pass, lint 0 errors and the three expected warnings.
 - Review: a permission was added, beside `<all_urls>` - it may take longer than 0.5.0 did.
 
 ## The board

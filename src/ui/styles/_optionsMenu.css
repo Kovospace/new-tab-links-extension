@@ -123,6 +123,11 @@ options-menu-item.danger {
     color: var(--color-button-danger-text);
 }
 
+options-menu-item.add {
+    background-color: var(--color-button-add-background);
+    color: var(--color-button-add-text);
+}
+
 options-menu-item.active {
     background-color: var(--color-button-active-background);
     color: var(--color-button-active-text);
@@ -155,6 +160,11 @@ options-menu-item:hover {
 
 options-menu-item.danger:hover {
     background-color: var(--color-button-danger-background-hover);
+}
+
+options-menu-item.add:hover {
+    background-color: var(--color-button-add-background-hover);
+    color: var(--color-button-add-text-hover);
 }
 
 options-menu-item.active:hover {

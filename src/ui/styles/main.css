@@ -348,6 +348,74 @@ button:hover:where(:not(:disabled)) {
     cursor: text !important;
 }
 
+/*
+   Checkboxes and radio buttons, drawn here rather than by the browser, so that they wear the
+   accent colour and the theme like the buttons do. accent-color alone would tint only the
+   ticked state, leave the browser's own box, and pick the tick's colour by itself.
+
+   Margin and cursor are left to whoever places one: they depend on the row it stands in.
+*/
+input:is([type="checkbox"], [type="radio"]) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: 0 0 auto;
+    width: 1.125em;
+    height: 1.125em;
+    border: 0.0625em solid var(--color-component-framing);
+    border-radius: var(--radius-normal);
+    background-color: var(--color-textfield-background);
+}
+
+input[type="radio"] {
+    border-radius: 50%;
+}
+
+/* The mark itself: a tick, or a radio button's dot. Always there, shown once chosen. */
+input:is([type="checkbox"], [type="radio"])::before {
+    content: "";
+    width: 0.75em;
+    height: 0.75em;
+    visibility: hidden;
+    background-color: var(--color-theme-accent-text);
+    clip-path: polygon(14% 44%, 0 60%, 40% 96%, 100% 20%, 84% 6%, 38% 66%);
+}
+
+input[type="radio"]::before {
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    clip-path: none;
+}
+
+input:is([type="checkbox"], [type="radio"]):checked {
+    border-color: var(--color-theme-accent-background);
+    background-color: var(--color-theme-accent-background);
+}
+
+input:is([type="checkbox"], [type="radio"]):checked::before {
+    visibility: visible;
+}
+
+/* Pointing at the label counts as pointing at the box. */
+input:is([type="checkbox"], [type="radio"]):hover:not(:disabled) {
+    border-color: var(--color-theme-accent-background-hover);
+}
+
+input:is([type="checkbox"], [type="radio"]):checked:hover:not(:disabled) {
+    background-color: var(--color-theme-accent-background-hover);
+}
+
+input:is([type="checkbox"], [type="radio"]):checked:hover:not(:disabled)::before {
+    background-color: var(--color-theme-accent-text-hover);
+}
+
+/* reset.css takes every outline away; the keyboard still has to show where it is. */
+input:is([type="checkbox"], [type="radio"]):focus-visible {
+    outline: 0.125em solid var(--color-theme-accent-background-hover);
+    outline-offset: 0.125em;
+}
+
 /* The crossed-out sync mark beside a profile that does not synchronise - in the profiles menu
    and in the profile manager. The glyph is the sync arrow; the strike is what says "not". */
 .cls-unsynced-mark {

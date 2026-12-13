@@ -265,6 +265,7 @@ export class WorkspaceComponent extends AbstractComponent<WorkspaceDTO, Workspac
                     },
                     {
                         actionTitle: `${ICON.ADD} ${t("header.profileMenu.create")}`,
+                        adding: true,
                         noBorder: true,
                         onClick: () => this.createProfileDialog.show()
                     },
@@ -572,6 +573,7 @@ export class WorkspaceComponent extends AbstractComponent<WorkspaceDTO, Workspac
             [
                 {
                     actionTitle: t("workspace.menu.add"),
+                    adding: true,
                     onClick: () => this.actionAddGroup(workspace.id)
                 },
                 {

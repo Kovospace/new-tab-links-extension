@@ -62,8 +62,8 @@ dialog.settings-dialog {
     text-align: left;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    background-color: var(--color-button-add-background);
-    color: var(--color-button-add-text);
+    background-color: var(--color-button-active-background);
+    color: var(--color-button-active-text);
     cursor: pointer;
 }
 
@@ -71,8 +71,8 @@ dialog.settings-dialog {
    a grey slab across the dialog. */
 .settings-dialog__category-head:hover,
 .settings-dialog__category-head:active {
-    background-color: var(--color-button-add-background-hover);
-    color: var(--color-button-add-text-hover);
+    background-color: var(--color-button-active-background-hover);
+    color: var(--color-button-active-text-hover);
     box-shadow: none;
 }
 
@@ -177,12 +177,12 @@ dialog.settings-dialog {
 .settings-dialog__slider {
     width: 100%;
     margin: 0.375em 0 0.25em;
-    accent-color: var(--color-button-add-background);
+    accent-color: var(--color-button-active-background);
     cursor: pointer;
 }
 
 /*.settings-dialog__slider:hover {*/
-/*    accent-color: var(--color-button-add-background-hover);*/
+/*    accent-color: var(--color-button-active-background-hover);*/
 /*}*/
 
 .settings-dialog__slider:disabled {
@@ -336,5 +336,4 @@ button.settings-dialog__swatch[aria-checked="true"] {
 .settings-dialog__radio > input {
     margin: 0.2em 0 0;
     flex: 0 0 auto;
-    accent-color: var(--color-theme-accent-background);
 }

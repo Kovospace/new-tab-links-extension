@@ -306,7 +306,7 @@ Then tick all three certifications:
 ```
 The extension works without an account. Opening a new tab after installing shows a space called "My space", headed "Welcome to Tabilinks!", with six tiles: "Create first group", "Import bookmarks from the browser" (asks for the optional bookmarks permission, then lets you tick which folders become groups), "Log in / set up sync", "Import links from a backup file", "Load example groups and links" (the quickest way to see everything below) and "Cancel".
 
-New in this version (load the example groups first, then add a second space with "Add space" in the space's menu, the three dots beside its name):
+New in this version (load the example groups first, then add a second space with "+ Add space" in the header):
 - A group's menu (three dots on the group) → "Show on all spaces": every space gets a copy of the group. Add or rename a link in it, switch to the other space - the copy there has changed too. Drag the group to another column, or resize it by its corner, in one space - the other space keeps its own place and size. The line under the group's name and its resize corner turn the accent colour. If the other space already had a group of the same name, a dialog offers "OK, merge them". Unticking keeps every copy; "Delete group" deletes only the copy in the open space.
 - A group's menu → "Copy to other space": choose a space and press "Copy". Copy it there a second time: a dialog offers "Merge links and subgroups", "Replace it" or "Cancel".
 - Right-click a link → "Duplicate link": a copy appears right below it.

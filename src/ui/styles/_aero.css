@@ -157,7 +157,7 @@
    the see-through panel or dialog they sit in completely. In aero they are the
    panel's surface - a card still reads as a card, stacked on the panel - and
    their hover a see-through tint of its own colour. Signals keep their solid
-   colour: a danger or active menu item, the chosen card of the side panel. */
+   colour: a danger, add or active menu item, the chosen card of the side panel. */
 :root[data-theme-style="aero"] .closed-tabs__row,
 :root[data-theme-style="aero"] .settings-dialog__row,
 :root[data-theme-style="aero"] .profile-manager__row {
@@ -166,7 +166,7 @@
 
 :root[data-theme-style="aero"] .closed-tabs__row:hover,
 :root[data-theme-style="aero"] .profile-manager__row:hover,
-:root[data-theme-style="aero"] options-menu-item:hover:not(.danger):not(.active):not(.disabled):not(.separator),
+:root[data-theme-style="aero"] options-menu-item:hover:not(.danger):not(.add):not(.active):not(.disabled):not(.separator),
 :root[data-theme-style="aero"] li.search-bar__suggestion.active {
     background-color: var(--aero-item-hover);
 }
