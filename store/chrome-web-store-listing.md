@@ -36,7 +36,10 @@ As a bonus, the history of visited pages, recently closed tabs and the list of c
 
 Of course, everything mentioned can be backed up and synchronised across all your browsers and devices.
 
-Saving is as quick as browsing: right-click any page or link and Flash save keeps it at once, or press Alt+Shift+F. Sort it later.
+Saving is quick and offers multiple ways, choose the one that suits you the most: 
+  - Fastest, literally one click: right-click any page or link and "Flash save" keeps it at once, or press Alt+Shift+F (or custom set shortcut). Sort it later.
+  - Fast, two to three clicks: insert it into the right group using the context menu and keep the order from the beginning, no sorting later
+  - Traditional: click the extension icon on the browser toolbar to display the save form, where you can edit the name, space, group and other details
 
 Make it feel like home: light or dark, flat or see-through glass, your own accent colour, with one of sixteen backgrounds or a picture of your own. And the search bar looks through your saved links, open and closed tabs and history before it offers the web.
 
@@ -124,6 +127,74 @@ OTHER
 
 How Tabilinks compares with other new tab extensions: https://tabilinks.app/compare
 Website: https://tabilinks.app
+
+CHANGELOG
+
+Most important changes, full list may be available on webpage or GitHub
+
+v0.6.0
+- Changes:
+  - "+" on a group opens a small menu - add a link or a subgroup
+  - Checkboxes, sliders and headings in Settings follow your tint color
+  - Actions that add something are green in the menus
+  - "Fast link grabbing mode" can be switched right from the menu, not only in Settings
+- Features:
+  - Show a group on all spaces - the same links everywhere, its own place and size in each space
+  - Copy a group to another space - merged with a group of the same name, or replacing it
+  - Duplicate a link from its right-click menu
+  - Drop a whole group on the trash, after a confirmation
+  - "Tabilinks - saved" message on the page after a quick save
+- Fixes:
+  - Search bar running past the edge of the window when the side panel opened
+  - "Add space" in the space menu opened the form for a new group - it now says "Add group"
+  - Flash save sometimes named its group in the browser's language instead of the chosen one
+
+v0.5.0
+- Changes:
+  - Panel with history, closed/open tabs moves to the left
+  - UI Visuals, smoother more pleasant UI
+  - Ads banner placement
+  - Default tint color - amber
+  - Skip unnecessary first run screen, make "first steps" intuitive
+- Features:
+  - Favorites - choose favorites from your groups, search, closed tabs or history - displayed as new category on the left panel where history and open/closed tabs are, also displayed on the extension popup 
+  - Tint color change - added user option to choose
+  - Resizable group columns - bottom right corner can be dragged, size is remembered and not changed until user resets it 
+  - Linkgrabber mode - for users grabbing tons of links in one session to sort them later
+- Fixes:
+  - Device name conflict pop-up disappeared in some cases
+
+v0.4.2
+- UI Fixes:
+  - Introduce the maximum width limit for group columns
+  - Wrap columns to the new line, push them when opening right history/recent tabs panel
+  - Fixed popups / modal dialogs closing on text pulling or selection and release outside input fields
+  - Margins & look of top search panel
+
+v0.4.1
+- Added "Theme switch" button to the top panel upon user's request
+- Fixed group or subgroup menus going out of visible screen in some cases
+- More UI fixes for smaller screens / sized windows
+
+v0.4.0
+- More compact UI, Added aero transparent theme variants.
+- Search widget now searches in your links, closed tabs and history before offering web search.
+- Free user now have ability to set up wallpaper.
+- Added foldable date separators into history, search field widget.
+- Implemented algorithm for better icons placement & theirs clarity.
+
+v0.3.0
+- Added light theme, theme switched by the system or explicitly set by the user.
+- Fixed the position of Ad banner.
+
+v0.2.0
+- Right foldable panel now has 3 tabs:
+  - Closed tabs history.
+  - Added support for visited pages history.
+  - Added "currently opened tabs".
+
+v0.1.0
+- Initial release
 ```
 
 ### Detailed description — Slovak
@@ -137,7 +208,10 @@ Ako bonus história navštívených stránok, nedávno zatvorené karty a zoznam
 
 Samozrejme, všetko spomenuté sa dá zálohovať a synchronizovať naprieč všetkými vašimi prehliadačmi a zariadeniami.
 
-Ukladanie je rovnako rýchle ako prehliadanie: kliknite pravým tlačidlom na stránku alebo odkaz a Rýchle uloženie ho hneď uloží, alebo stlačte Alt+Shift+F. Roztriedite neskôr.
+Ukladanie je rýchle a máte na výber viac spôsobov - vyberte si ten, ktorý vám vyhovuje najviac:
+  - Najrýchlejšie, doslova jedným kliknutím: kliknite pravým tlačidlom na stránku alebo odkaz a „Rýchle uloženie“ ho hneď uloží, alebo stlačte Alt+Shift+F (či vlastnú skratku). Roztriedite neskôr.
+  - Rýchlo, dvoma až tromi kliknutiami: cez ponuku pravého tlačidla ho vložíte rovno do správnej skupiny a poriadok máte od začiatku, bez neskoršieho triedenia
+  - Tradične: kliknutím na ikonu rozšírenia na lište prehliadača otvoríte formulár, kde upravíte názov, plochu, skupinu a ďalšie údaje
 
 Aby ste sa tu cítili ako doma: svetlý alebo tmavý vzhľad, plochý alebo priehľadné sklo, vlastná farba zvýraznenia, s jedným zo šestnástich pozadí alebo vlastným obrázkom. A vyhľadávacie pole najprv prehľadá vaše uložené odkazy, otvorené a zatvorené karty a históriu, až potom ponúkne web.
 
@@ -225,6 +299,74 @@ Bez účtu vaše odkazy nikdy neopustia prehliadač; posiela sa len anonymný de
 
 Porovnanie Tabilinks s inými rozšíreniami novej karty: https://tabilinks.app/sk/compare
 Web: https://tabilinks.app/sk
+
+ZMENY VO VERZIÁCH
+
+Najdôležitejšie zmeny; úplný zoznam nájdete na webe alebo na GitHube
+
+v0.6.0
+- Zmeny:
+  - „+“ na skupine otvorí malú ponuku - pridať odkaz alebo podskupinu
+  - Zaškrtávacie políčka, posuvníky a nadpisy v Nastaveniach majú vašu farbu zvýraznenia
+  - Akcie, ktoré niečo pridávajú, sú v ponukách zelené
+  - „Režim rýchleho zbierania odkazov“ prepnete rovno v ponuke, nielen v Nastaveniach
+- Novinky:
+  - Skupina na všetkých plochách - všade rovnaké odkazy, na každej ploche vlastné miesto a veľkosť
+  - Skopírovanie skupiny na inú plochu - zlúčenie so skupinou s rovnakým názvom alebo jej nahradenie
+  - Duplikovanie odkazu z ponuky pravého tlačidla
+  - Celú skupinu pustíte do koša, po potvrdení
+  - Nápis „Tabilinks - uložené“ na stránke po rýchlom uložení
+- Opravy:
+  - Vyhľadávací riadok pretekal cez okraj okna, keď sa otvoril bočný panel
+  - „Pridať plochu“ v ponuke plochy otváralo formulár novej skupiny - teraz sa volá „Pridať skupinu“
+  - Rýchle uloženie niekedy pomenovalo svoju skupinu v jazyku prehliadača namiesto zvoleného
+
+v0.5.0
+- Zmeny:
+  - Panel s históriou, zatvorenými a otvorenými kartami sa presunul doľava
+  - Vzhľad: plynulejšie a príjemnejšie rozhranie
+  - Umiestnenie reklamného pruhu
+  - Predvolená farba zvýraznenia - jantárová
+  - Bez zbytočnej úvodnej obrazovky, prvé kroky sú intuitívne
+- Novinky:
+  - Obľúbené - vyberiete ich zo skupín, vyhľadávania, zatvorených kariet alebo histórie; zobrazia sa ako nová karta v ľavom paneli aj v okne ikony na lište
+  - Farba zvýraznenia - vyberiete si vlastnú
+  - Stĺpce skupín s meniteľnou veľkosťou - potiahnite pravý dolný roh; veľkosť sa pamätá, kým ju neobnovíte
+  - Režim zbierania odkazov - pre tých, ktorí naraz uložia množstvo odkazov a roztriedia ich neskôr
+- Opravy:
+  - Okno o konflikte názvu zariadenia v niektorých prípadoch zmizlo
+
+v0.4.2
+- Opravy rozhrania:
+  - Obmedzenie najväčšej šírky stĺpcov skupín
+  - Stĺpce sa zalomia do nového riadka a posunú sa, keď sa otvorí panel histórie a nedávnych kariet vpravo
+  - Okná sa už nezatvárajú, keď pri označovaní textu pustíte tlačidlo myši mimo poľa
+  - Okraje a vzhľad horného panela s vyhľadávaním
+
+v0.4.1
+- Tlačidlo na prepnutie témy v hornom paneli, na želanie používateľa
+- Ponuky skupín a podskupín už v niektorých prípadoch nevychádzajú mimo obrazovky
+- Ďalšie opravy pre menšie obrazovky a okná
+
+v0.4.0
+- Kompaktnejšie rozhranie, pribudol priehľadný štýl témy Aero
+- Vyhľadávanie najprv prehľadá vaše odkazy, zatvorené karty a históriu, až potom ponúkne web
+- Vlastné pozadie si môžu nastaviť aj používatelia bezplatnej verzie
+- História má skladacie oddeľovače podľa dátumu a vyhľadávacie pole
+- Lepšie umiestnenie a čiteľnosť ikon
+
+v0.3.0
+- Svetlá téma, podľa systému alebo podľa vašej voľby
+- Opravené umiestnenie reklamného pruhu
+
+v0.2.0
+- Skladací panel vpravo má 3 karty:
+  - História zatvorených kariet
+  - História navštívených stránok
+  - Práve otvorené karty
+
+v0.1.0
+- Prvé vydanie
 ```
 
 ### Graphics

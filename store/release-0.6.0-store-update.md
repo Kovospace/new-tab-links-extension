@@ -117,7 +117,8 @@ travels with the groups, like a link's favorite mark.
 both languages: "A real hierarchy" gains two lines - one group shown on every space with its own
 place and size in each, and copying a group, duplicating a link and dropping a link or a group on
 the trash. "Save in one click, find in one" says that the page confirms a save, and that fast link
-grabbing is switched from the menu.
+grabbing is switched from the menu. The paragraph on saving now lists the three ways to save, and
+both descriptions end with a changelog of every version - add the new one on top at each release.
 
 ## 4. Graphics
 
