@@ -80,8 +80,13 @@ On branch `feature/release-<version>`, uncommitted until the developer says so.
       does not begin `# <version>`, `*Released: YYYY-MM-DD*` (SK `*Vydané: …*`), a `##` heading and
       at least one bullet - see `scripts/build-changelog-index.mjs`. Bullets = the most important
       changes; sections after them link the matching tips. Link texts are the tips' own titles.
-- [ ] **Highlights** (`public/content/home-features/{en,sk}/<n>-<slug>.md`) when the release brings
-      something worth a selling point. Pictures are hand-written SVGs in
+- [ ] **Highlights** (`public/content/home-features/{en,sk}/<n>-<slug>.md`): **normally nothing to
+      do.** They are a high-level list of what Tabilinks brings and its philosophy and principles,
+      not a showcase of features - a new feature never gets its own highlight, however conceptual
+      the title (the developer has removed two). At most, add one short paragraph with a link to the
+      tip to the existing highlight whose principle it serves. Read the website repo's
+      `.claude/skills/home-highlights/SKILL.md` first; a new highlight is the developer's decision,
+      so propose it, do not write it. Pictures are hand-written SVGs in
       `public/images/{en,sk}/home-features/<slug>/<slug>.svg`, in the house style: no text, a dark
       browser window (`#111` fill, `#666` strokes 3-4 wide, rx 18, title bar line, circle and
       address pill), black link tiles with a `#004fff` favicon dot, `#4a82ff` accents and dotted
