@@ -12,7 +12,7 @@
   "addLinkDialog": {
     "title": "Add link"
   },
-  "addLinkTooltip": "Add link to group",
+  "addTooltip": "Add a link or a subgroup",
   "emptyHint": {
     "text": "This group is empty.",
     "addLink": "Add a link",

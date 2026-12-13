@@ -22,6 +22,8 @@ export type OptionsMenuSeparator = {
 export type OptionsMenuAction = {
     actionTitle: string,
     dangerous?: boolean,
+    /** Adds something new - a link, a group - and is drawn green, as every add button is. */
+    adding?: boolean,
     active?: boolean,
     /**
      *  Draws the item as a checkbox, ticked while `active`.
@@ -187,6 +189,9 @@ export class OptionsMenu {
         }
         if (option.dangerous) {
             optionElem.classList.add("danger");
+        }
+        if (option.adding) {
+            optionElem.classList.add("add");
         }
         if (option.checkable) {
             optionElem.classList.add("checkable");

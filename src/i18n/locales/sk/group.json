@@ -12,7 +12,7 @@
   "addLinkDialog": {
     "title": "Pridať odkaz"
   },
-  "addLinkTooltip": "Pridať odkaz do skupiny",
+  "addTooltip": "Pridať odkaz alebo podskupinu",
   "emptyHint": {
     "text": "Táto skupina je prázdna.",
     "addLink": "Pridať odkaz",

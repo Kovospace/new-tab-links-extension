@@ -172,6 +172,7 @@ export class SubgroupComponent extends AbstractComponent<SubgroupDTO, SubGroupVi
             [
                 {
                     actionTitle: t("subgroup.menu.addLink"),
+                    adding: true,
                     onClick: () => {
                         event?.stopPropagation();
                         this.addLinkDialog().show();

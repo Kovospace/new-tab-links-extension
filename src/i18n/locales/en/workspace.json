@@ -7,7 +7,7 @@
   },
   "menu": {
     "tooltip": "Edit current space",
-    "add": "Add space",
+    "add": "Add group",
     "editTitle": "Edit Space title",
     "saveTitle": "Save Space title",
     "delete": "Delete space",

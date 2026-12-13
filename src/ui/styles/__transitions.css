@@ -5,6 +5,12 @@ button {
             background-color var(--time-transition-fast) var(--transition-easing-default);
 }
 
+input:is([type="checkbox"], [type="radio"]) {
+    transition:
+            border-color var(--time-transition-fast) var(--transition-easing-default),
+            background-color var(--time-transition-fast) var(--transition-easing-default);
+}
+
 .editable {
     transition: box-shadow var(--time-transition-fast) var(--transition-easing-default);
 }

@@ -121,13 +121,19 @@ export class GroupComponent extends AbstractComponent<GroupDTO, GroupViewModel> 
             }
         );
 
-        actionsSectionElem.appendChild(renderButton(
-            ICON.ADD,
-            this.DTO.id,
-            [ACT_ADD_LINK, CLASS_ACTION_ADD],
-            t("group.addLinkTooltip"),
-            onClick => this.actionAddLink()
-        ));
+        // A menu, not a button that adds a link straight away: a bare "+" does not say whether
+        // it means a link or a subgroup, and a menu says it right under the pointer.
+        new OptionsMenu(
+            actionsSectionElem,
+            {
+                openMenuButtonId: `group-${this.id}-add-menu`,
+                openMenuButtonClass: [ACT_ADD_LINK, CLASS_ACTION_ADD],
+                openMenuButtonTooltipText: t("group.addTooltip"),
+                openMenuButtonContent: ICON.ADD,
+                owner: this
+            },
+            this.addingItems()
+        );
 
         // group body elements
         // links
@@ -282,17 +288,26 @@ export class GroupComponent extends AbstractComponent<GroupDTO, GroupViewModel> 
      * built at construction time would still be offering a workspace that has since been
      * renamed or deleted.
      */
-    /** The group's menu, built again when its size is set or forgotten (#173). */
-    private menuItems(): OptionsMenuItem[] {
+    /** What can be added to the group: the whole of the "+" menu, and the top of the other. */
+    private addingItems(): OptionsMenuItem[] {
         return [
             {
                 actionTitle: t("group.menu.addLink"),
+                adding: true,
                 onClick: () => this.actionAddLink()
             },
             {
                 actionTitle: t("group.menu.addSubgroup"),
+                adding: true,
                 onClick: () => this.addSubgroupDialog.show()
             },
+        ];
+    }
+
+    /** The group's menu, built again when its size is set or forgotten (#173). */
+    private menuItems(): OptionsMenuItem[] {
+        return [
+            ...this.addingItems(),
             {
                 actionTitle: t("group.menu.editTitle"),
                 onClick: () => this.toggleGroupTitleEditable(event?.target as HTMLElement)
